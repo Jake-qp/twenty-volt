@@ -5,7 +5,7 @@ services:
   image:
     url: twentycrm/twenty:latest
   dockerCommand: "sh -c ./scripts/render-run.sh"
-  autoDeploy: false
+  autoDeploy: true
   plan: standard
   envVars:
     - key: FRONT_BASE_URL
@@ -36,7 +36,7 @@ services:
   image:
     url: twentycrm/twenty:latest
   dockerCommand: "sh -c ./scripts/render-worker.sh"
-  autoDeploy: false
+  autoDeploy: true
   plan: standard
   envVars:
     - key: FRONT_BASE_URL
