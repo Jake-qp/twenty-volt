@@ -1,291 +1,124 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code for the VoltCRM project (a fork of twentyhq/twenty).
 
-## Project Overview
+## Quick Commands
 
-Twenty is an open-source CRM built with modern technologies in a monorepo structure. The codebase is organized as an Nx workspace with multiple packages.
-
-## Key Commands
-
-### Development
 ```bash
-# Start development environment (frontend + backend + worker)
-yarn start
-
-# Individual package development
-npx nx start twenty-front     # Start frontend dev server
-npx nx start twenty-server    # Start backend server
-npx nx run twenty-server:worker  # Start background worker
+yarn start                              # Full dev environment
+npx nx test <package>                   # Run tests (twenty-front, twenty-server)
+npx nx lint <package> --fix             # Lint with auto-fix
+npx nx typecheck <package>              # Type check
+npx nx run twenty-front:graphql:generate # Generate GraphQL types
+npx nx run twenty-server:command workspace:sync-metadata -f # Sync metadata
 ```
 
-### Testing
-```bash
-# Run tests
-npx nx test twenty-front      # Frontend unit tests
-npx nx test twenty-server     # Backend unit tests
-npx nx run twenty-server:test:integration:with-db-reset  # Integration tests with DB reset
+## Architecture
 
-# Storybook
-npx nx storybook:build twenty-front         # Build Storybook
-npx nx storybook:serve-and-test:static twenty-front     # Run Storybook tests
+| Layer | Tech | Package |
+|-------|------|---------|
+| Frontend | React 18, Recoil, Emotion, Vite | `twenty-front` |
+| Backend | NestJS, TypeORM, GraphQL Yoga | `twenty-server` |
+| UI Library | Shared components | `twenty-ui` |
+| Monorepo | Nx + Yarn 4 | Root |
 
+## Code Principles (MUST FOLLOW)
 
-When testing the UI end to end, click on "Continue with Email" and use the prefilled credentials.
-```
-
-### Code Quality
-```bash
-# Linting
-npx nx lint twenty-front      # Frontend linting
-npx nx lint twenty-server     # Backend linting
-npx nx lint twenty-front --fix  # Auto-fix linting issues
-
-# Type checking
-npx nx typecheck twenty-front
-npx nx typecheck twenty-server
-
-# Format code
-npx nx fmt twenty-front
-npx nx fmt twenty-server
-```
-
-### Build
-```bash
-# Build packages
-npx nx build twenty-front
-npx nx build twenty-server
-```
-
-### Database Operations
-```bash
-# Database management
-npx nx database:reset twenty-server         # Reset database
-npx nx run twenty-server:database:init:prod # Initialize database
-npx nx run twenty-server:database:migrate:prod # Run migrations
-
-# Generate migration
-npx nx run twenty-server:typeorm migration:generate src/database/typeorm/core/migrations/common/[name] -d src/database/typeorm/core/core.datasource.ts
-
-# Sync metadata
-npx nx run twenty-server:command workspace:sync-metadata
-```
-
-### GraphQL
-```bash
-# Generate GraphQL types
-npx nx run twenty-front:graphql:generate
-```
-
-## Architecture Overview
-
-### Tech Stack
-- **Frontend**: React 18, TypeScript, Recoil (state management), Emotion (styling), Vite
-- **Backend**: NestJS, TypeORM, PostgreSQL, Redis, GraphQL (with GraphQL Yoga)
-- **Monorepo**: Nx workspace managed with Yarn 4
-
-### Package Structure
-```
-packages/
-├── twenty-front/          # React frontend application
-├── twenty-server/         # NestJS backend API
-├── twenty-ui/             # Shared UI components library
-├── twenty-shared/         # Common types and utilities
-├── twenty-emails/         # Email templates with React Email
-├── twenty-website/        # Next.js documentation website
-├── twenty-zapier/         # Zapier integration
-└── twenty-e2e-testing/    # Playwright E2E tests
-```
-
-### Key Development Principles
 - **Functional components only** (no class components)
 - **Named exports only** (no default exports)
-- **Types over interfaces** (except when extending third-party interfaces)
-- **String literals over enums** (except for GraphQL enums)
-- **No 'any' type allowed**
-- **Event handlers preferred over useEffect** for state updates
+- **Types over interfaces** (except extending third-party)
+- **No 'any' type** - ever
+- **Event handlers over useEffect** for state updates
+- **Recoil** for state, **Emotion** for styling
 
-### State Management
-- **Recoil** for global state management
-- Component-specific state with React hooks
-- GraphQL cache managed by Apollo Client
+## BEFORE CODING: Check Documentation
 
-### Backend Architecture
-- **NestJS modules** for feature organization
-- **TypeORM** for database ORM with PostgreSQL
-- **GraphQL** API with code-first approach
-- **Redis** for caching and session management
-- **BullMQ** for background job processing
+For these libraries, ALWAYS use Context7 BEFORE implementing:
 
-### Database
-- **PostgreSQL** as primary database
-- **Redis** for caching and sessions
-- **TypeORM migrations** for schema management
-- **ClickHouse** for analytics (when enabled)
+| Library | Check For | Command |
+|---------|-----------|---------|
+| React 18 | Hooks, Suspense | `/project:docs react <topic>` |
+| NestJS | Modules, guards | `/project:docs nestjs <topic>` |
+| TypeORM | Entities, relations | `/project:docs typeorm <topic>` |
+| Recoil | Atoms, selectors | `/project:docs recoil <topic>` |
 
-## Development Workflow
-
-IMPORTANT: Use Context7 for code generation, setup or configuration steps, or library/API documentation. Automatically use the Context7 MCP tools to resolve library IDs and get library docs without waiting for explicit requests.
-
-### Before Making Changes
-1. Always run linting and type checking after code changes
-2. Test changes with relevant test suites
-3. Ensure database migrations are properly structured
-4. Check that GraphQL schema changes are backward compatible
-
-### Code Style Notes
-- Use **Emotion** for styling with styled-components pattern
-- Follow **Nx** workspace conventions for imports
-- Use **Lingui** for internationalization
-- Components should be in their own directories with tests and stories
-
-### Testing Strategy
-- **Unit tests** with Jest for both frontend and backend
-- **Integration tests** for critical backend workflows
-- **Storybook** for component development and testing
-- **E2E tests** with Playwright for critical user flows
-
-## Important Files
-- `nx.json` - Nx workspace configuration with task definitions
-- `tsconfig.base.json` - Base TypeScript configuration
-- `package.json` - Root package with workspace definitions
-- `.cursor/rules/` - Development guidelines and best practices
-- `railway.toml` - Railway deployment configuration (critical for Docker builds)
-
----
-
-## Railway Deployment (VoltCRM)
-
-> **CRITICAL**: This section documents the Railway infrastructure. Read this before making any deployment or environment changes.
-
-### Project Overview
-
-VoltCRM is hosted on Railway with the following environments:
-
-| Environment | Branch | URL | Purpose |
-|-------------|--------|-----|---------|
-| **staging** | `staging` | https://stagingvoltcrm.up.railway.app | Development/testing |
-| **production-new** | `prod` | https://voltcrm.up.railway.app | Live production |
-
-### Architecture Per Environment
-
-Each environment contains these services:
+## Safe Zone Map (Fork vs Upstream)
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     Railway Environment                      │
-├─────────────────────────────────────────────────────────────┤
-│  twenty-volt-github     ← Main app (NestJS + React)         │
-│  Twenty Worker          ← Background job processor          │
-│  Postgres               ← PostgreSQL database               │
-│  Redis                  ← Cache & session store             │
-│  [env]-storage-bucket   ← S3-compatible object storage      │
-└─────────────────────────────────────────────────────────────┘
+SAFE ZONES - Create VoltCRM features here:
+├── packages/twenty-server/src/modules/voltcrm/  ✅
+├── packages/twenty-front/src/modules/voltcrm/   ✅
+├── CLAUDE.md, DEVOPS.md, railway.toml           ✅
+└── .claude/, .mcp.json                          ✅
+
+CAUTION ZONES - Modify carefully:
+├── packages/twenty-server/src/engine/middlewares/  ⚠️
+├── packages/twenty-server/src/database/commands/   ⚠️
+└── package.json, yarn.lock                         ⚠️
+
+DANGER ZONES - Avoid modifying (upstream churn):
+├── packages/twenty-server/src/engine/core-modules/ 🚫
+├── packages/twenty-server/src/modules/             🚫
+├── packages/twenty-front/src/modules/              🚫
+└── packages/twenty-front/src/generated/            🚫 NEVER
 ```
 
-### Critical Configuration
+## Slash Commands
 
-#### 1. PORT Variable (MUST be set)
-```
-PORT=3000
-NODE_PORT=3000
-```
-**Why**: Railway routes external traffic to the PORT. NestJS listens on NODE_PORT. Both must be 3000.
-**Symptom if missing**: "Application failed to respond" error, 502 Bad Gateway.
+| Command | Purpose |
+|---------|---------|
+| `/project:preflight` | Safety check before implementing |
+| `/project:docs` | Fetch library documentation |
+| `/project:feature` | Implement feature with TDD |
+| `/project:fix-issue` | Fix GitHub issue |
+| `/project:test` | Run appropriate tests |
+| `/project:review` | Code review changes |
+| `/project:commit` | Create conventional commit |
+| `/project:check-upstream` | Check for merge conflicts |
+| `/project:sync-upstream` | Sync from twentyhq/twenty |
+| `/project:deploy-staging` | Deploy to Railway staging |
+| `/project:migrate` | Database migration workflow |
 
-#### 2. railway.toml (in repo root)
-```toml
-[build]
-builder = "dockerfile"
-dockerfilePath = "packages/twenty-docker/twenty/Dockerfile"
-```
-**Why**: Railway can't find the Dockerfile in monorepo structure without this.
-**Symptom if missing**: Build fails with "No Dockerfile found".
+## Error Recovery
 
-#### 3. Environment-Specific Storage Buckets
-Each environment MUST have its own storage bucket with matching credentials:
+| Error | Fix |
+|-------|-----|
+| Build fails | Read full error, check recent changes |
+| Tests fail | Run single test with `--verbose` |
+| Lint errors | `npx nx lint <pkg> --fix` first |
+| GraphQL mismatch | Run `graphql:generate` |
 
-**Staging**:
-- `STORAGE_S3_NAME` = `stagingvoltcrm-storage-bucket-*`
-- Credentials from staging's Object Storage service
+## MCP Tools
 
-**Production**:
-- `STORAGE_S3_NAME` = `voltcrm-prod-storage-*`
-- Credentials from production's Object Storage service
+- **Context7**: Library docs - `mcp__context7__*`
+- **Railway**: Deploy, logs - `mcp__Railway__*`
+- **GitHub**: PRs, issues - `mcp__github__*`
+- **Playwright**: Browser automation - `mcp__playwright__*`
 
-**Why**: Prevents data leakage between environments.
+## Railway Deployment
 
-#### 4. Required Environment Variables
+| Env | Branch | URL |
+|-----|--------|-----|
+| Staging | `staging` | stagingvoltcrm.up.railway.app |
+| Production | `prod` | voltcrm.up.railway.app |
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `PORT` | Railway routing port | `3000` |
-| `NODE_PORT` | NestJS listen port | `3000` |
-| `SERVER_URL` | Public URL (with https://) | `https://voltcrm.up.railway.app` |
-| `PG_DATABASE_URL` | Postgres connection string | `postgres://...@postgres.railway.internal:5432/postgres` |
-| `REDIS_URL` | Redis connection string | `redis://...@redis.railway.internal:6379` |
-| `APP_SECRET` | Encryption secret | Random 32-char string |
-| `STORAGE_TYPE` | Storage backend | `S3` |
-| `STORAGE_S3_NAME` | Bucket name | From Railway Object Storage |
-| `STORAGE_S3_ENDPOINT` | S3 endpoint | `https://storage.railway.app` |
-| `STORAGE_S3_REGION` | S3 region | `auto` |
-| `STORAGE_S3_ACCESS_KEY_ID` | S3 access key | From Railway Object Storage |
-| `STORAGE_S3_SECRET_ACCESS_KEY` | S3 secret | From Railway Object Storage |
+**Critical**: `PORT=3000` must be set. See `DEVOPS.md` for full infrastructure docs.
 
-### Common Issues & Fixes
+## GraphQL Changes
 
-#### "Application failed to respond" / 502 Error
-1. Check `PORT=3000` is set on the service
-2. Verify the domain is attached to the correct service (twenty-volt-github)
-3. Check deploy logs show "Nest application successfully started"
+After ANY schema change:
+1. Backend: Update resolver/entity
+2. Generate: `npx nx run twenty-front:graphql:generate`
+3. Frontend: Update components
+4. NEVER edit `src/generated/` manually
 
-#### Domain not routing after project restore
-1. Go to service Settings → Networking
-2. Delete the existing domain
-3. Re-add the domain (Railway regenerates routing)
+## Database Migrations
 
-#### Build fails - Dockerfile not found
-Ensure `railway.toml` exists in repo root with correct `dockerfilePath`.
-
-#### Storage/uploads not working
-Verify `STORAGE_S3_*` variables point to the correct environment's bucket.
-
-### Deployment Flow
-
-```
-GitHub Push → Railway detects branch → Builds Docker image → Deploys
-
-staging branch  →  staging environment
-prod branch     →  production-new environment
-```
-
-### DO NOT
-
-- Delete Railway environments without backup
-- Share storage buckets between environments
-- Remove `PORT` variable
-- Modify `railway.toml` without testing
-- Push directly to `prod` branch without testing on `staging`
-
-### Railway CLI Commands (via MCP)
-
-The Railway MCP server provides these tools:
-- `mcp__Railway__list-services` - List services in environment
-- `mcp__Railway__list-variables` - Show env vars for a service
-- `mcp__Railway__set-variables` - Set env vars
-- `mcp__Railway__get-logs` - View deployment logs
-- `mcp__Railway__deploy` - Trigger deployment
-
-### Upstream Sync Strategy
-
-This is a fork of [twentyhq/twenty](https://github.com/twentyhq/twenty). To sync upstream:
-
+Always generate (never write by hand):
 ```bash
-git fetch upstream
-git checkout staging
-git merge upstream/main
-# Resolve conflicts, test, then push
-git push origin staging
+npx nx run twenty-server:typeorm migration:generate \
+  src/database/typeorm/core/migrations/common/[name] \
+  -d src/database/typeorm/core/core.datasource.ts
 ```
 
-The `main` branch tracks upstream. Feature work happens on `staging`.
+For VoltCRM tables: prefix with `voltcrm_`

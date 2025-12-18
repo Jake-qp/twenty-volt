@@ -1,4 +1,5 @@
 {
+  "claudeCode.showDiffView": true,
   "editor.formatOnSave": false,
   "files.eol": "\n",
   "files.insertFinalNewline": true,
@@ -48,9 +49,7 @@
     "**/.yarn": true
   },
   "eslint.debug": true,
-  "files.associations": {
-    ".cursorrules": "markdown"
-  },
+  "files.associations": {},
   "jestrunner.codeLensSelector": "**/*.{test,spec,integration-spec}.{js,jsx,ts,tsx}",
   "typescript.tsdk": "node_modules/typescript/lib",
   "makefile.configureOnOpen": false
