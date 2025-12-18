@@ -2,6 +2,13 @@
 
 This file provides guidance to Claude Code for the VoltCRM project (a fork of twentyhq/twenty).
 
+## Context Hygiene
+
+- Use `/clear` between unrelated tasks to reset context
+- Run `/compact` when context meter hits ~70%
+- Use subagents for research to preserve main context
+- Custom commands: type `/project:` to see all available
+
 ## Quick Commands
 
 ```bash
@@ -63,22 +70,6 @@ DANGER ZONES - Avoid modifying (upstream churn):
 └── packages/twenty-front/src/generated/            🚫 NEVER
 ```
 
-## Slash Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/project:preflight` | Safety check before implementing |
-| `/project:docs` | Fetch library documentation |
-| `/project:feature` | Implement feature with TDD |
-| `/project:fix-issue` | Fix GitHub issue |
-| `/project:test` | Run appropriate tests |
-| `/project:review` | Code review changes |
-| `/project:commit` | Create conventional commit |
-| `/project:check-upstream` | Check for merge conflicts |
-| `/project:sync-upstream` | Sync from twentyhq/twenty |
-| `/project:deploy-staging` | Deploy to Railway staging |
-| `/project:migrate` | Database migration workflow |
-
 ## Error Recovery
 
 | Error | Fix |
@@ -87,13 +78,6 @@ DANGER ZONES - Avoid modifying (upstream churn):
 | Tests fail | Run single test with `--verbose` |
 | Lint errors | `npx nx lint <pkg> --fix` first |
 | GraphQL mismatch | Run `graphql:generate` |
-
-## MCP Tools
-
-- **Context7**: Library docs - `mcp__context7__*`
-- **Railway**: Deploy, logs - `mcp__Railway__*`
-- **GitHub**: PRs, issues - `mcp__github__*`
-- **Playwright**: Browser automation - `mcp__playwright__*`
 
 ## Railway Deployment
 

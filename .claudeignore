@@ -1,0 +1,10 @@
+# Build artifacts
+dist/
+.next/
+node_modules/
+
+# Large documentation (load explicitly when needed)
+docs/prd/tasks/
+
+# Generated files
+packages/twenty-front/src/generated/
