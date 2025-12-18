@@ -93,18 +93,31 @@ export class OpportunityWorkspaceEntity extends BaseWorkspaceEntity {
     description: msg`Opportunity stage`,
     icon: 'IconProgressCheck',
     options: [
-      { value: 'NEW', label: 'New', position: 0, color: 'red' },
-      { value: 'SCREENING', label: 'Screening', position: 1, color: 'purple' },
-      { value: 'MEETING', label: 'Meeting', position: 2, color: 'sky' },
+      { value: 'IMPORTED', label: 'Imported', position: 0, color: 'gray' },
       {
-        value: 'PROPOSAL',
-        label: 'Proposal',
-        position: 3,
-        color: 'turquoise',
+        value: 'OUTREACH_ACTIVE',
+        label: 'Outreach Active',
+        position: 1,
+        color: 'blue',
       },
-      { value: 'CUSTOMER', label: 'Customer', position: 4, color: 'yellow' },
+      { value: 'ENGAGED', label: 'Engaged', position: 2, color: 'purple' },
+      { value: 'WARM', label: 'Warm', position: 3, color: 'orange' },
+      { value: 'MEETING', label: 'Meeting', position: 4, color: 'yellow' },
+      {
+        value: 'ACTIVE_PARTNER',
+        label: 'Active Partner',
+        position: 5,
+        color: 'green',
+      },
+      { value: 'DORMANT', label: 'Dormant', position: 6, color: 'gray' },
+      {
+        value: 'DO_NOT_CONTACT',
+        label: 'Do Not Contact',
+        position: 7,
+        color: 'red',
+      },
     ],
-    defaultValue: "'NEW'",
+    defaultValue: "'IMPORTED'",
   })
   @WorkspaceFieldIndex()
   stage: string;
