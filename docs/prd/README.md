@@ -49,9 +49,9 @@ PR1 (Data Model) ─┬─► PR2 (Workflows) ─► PR4 (AI) ─► PR5 (VA Que
 | PR | Status | Branch | Depends On |
 |----|--------|--------|------------|
 | PR1 | `MERGED` | `feat/voltcrm-data-model` | None |
-| PR2 | `REVIEW` | `feat/voltcrm-pipeline-workflows` | PR1 |
+| PR2 | `MERGED` | `feat/voltcrm-pipeline-workflows` | PR1 |
 | PR3 | `NOT_STARTED` | `feat/voltcrm-asset-library` | PR1 |
-| PR4 | `NOT_STARTED` | `feat/voltcrm-ai-personalization` | PR1, PR3 |
+| PR4 | `NOT_STARTED` | `feat/voltcrm-ai-personalization` | PR1, PR3, PR2 |
 | PR5 | `NOT_STARTED` | `feat/voltcrm-va-queue` | PR1, PR4 |
 | PR6 | `NOT_STARTED` | `feat/voltcrm-csv-import` | PR1 |
 

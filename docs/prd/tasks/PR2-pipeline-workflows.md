@@ -1,9 +1,10 @@
 # PR2: Pipeline & Playbook Workflows
 
 ## Metadata
-- **Status:** `REVIEW`
+- **Status:** `MERGED`
 - **Branch:** `feat/voltcrm-pipeline-workflows`
-- **Commit:** `bbc23267d5`
+- **PR:** #4 (merged to staging)
+- **Merge Commit:** `96065ff2a98fbe8dad3702e4a39d2422f550951a`
 - **Depends On:** PR1 (Data Model) - MERGED
 - **Blocks:** PR4, PR5
 - **Estimated Scope:** ~5 files to create/modify
