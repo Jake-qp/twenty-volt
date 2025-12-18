@@ -150,3 +150,142 @@ IMPORTANT: Use Context7 for code generation, setup or configuration steps, or li
 - `tsconfig.base.json` - Base TypeScript configuration
 - `package.json` - Root package with workspace definitions
 - `.cursor/rules/` - Development guidelines and best practices
+- `railway.toml` - Railway deployment configuration (critical for Docker builds)
+
+---
+
+## Railway Deployment (VoltCRM)
+
+> **CRITICAL**: This section documents the Railway infrastructure. Read this before making any deployment or environment changes.
+
+### Project Overview
+
+VoltCRM is hosted on Railway with the following environments:
+
+| Environment | Branch | URL | Purpose |
+|-------------|--------|-----|---------|
+| **staging** | `staging` | https://stagingvoltcrm.up.railway.app | Development/testing |
+| **production-new** | `prod` | https://voltcrm.up.railway.app | Live production |
+
+### Architecture Per Environment
+
+Each environment contains these services:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Railway Environment                      │
+├─────────────────────────────────────────────────────────────┤
+│  twenty-volt-github     ← Main app (NestJS + React)         │
+│  Twenty Worker          ← Background job processor          │
+│  Postgres               ← PostgreSQL database               │
+│  Redis                  ← Cache & session store             │
+│  [env]-storage-bucket   ← S3-compatible object storage      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Critical Configuration
+
+#### 1. PORT Variable (MUST be set)
+```
+PORT=3000
+NODE_PORT=3000
+```
+**Why**: Railway routes external traffic to the PORT. NestJS listens on NODE_PORT. Both must be 3000.
+**Symptom if missing**: "Application failed to respond" error, 502 Bad Gateway.
+
+#### 2. railway.toml (in repo root)
+```toml
+[build]
+builder = "dockerfile"
+dockerfilePath = "packages/twenty-docker/twenty/Dockerfile"
+```
+**Why**: Railway can't find the Dockerfile in monorepo structure without this.
+**Symptom if missing**: Build fails with "No Dockerfile found".
+
+#### 3. Environment-Specific Storage Buckets
+Each environment MUST have its own storage bucket with matching credentials:
+
+**Staging**:
+- `STORAGE_S3_NAME` = `stagingvoltcrm-storage-bucket-*`
+- Credentials from staging's Object Storage service
+
+**Production**:
+- `STORAGE_S3_NAME` = `voltcrm-prod-storage-*`
+- Credentials from production's Object Storage service
+
+**Why**: Prevents data leakage between environments.
+
+#### 4. Required Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `PORT` | Railway routing port | `3000` |
+| `NODE_PORT` | NestJS listen port | `3000` |
+| `SERVER_URL` | Public URL (with https://) | `https://voltcrm.up.railway.app` |
+| `PG_DATABASE_URL` | Postgres connection string | `postgres://...@postgres.railway.internal:5432/postgres` |
+| `REDIS_URL` | Redis connection string | `redis://...@redis.railway.internal:6379` |
+| `APP_SECRET` | Encryption secret | Random 32-char string |
+| `STORAGE_TYPE` | Storage backend | `S3` |
+| `STORAGE_S3_NAME` | Bucket name | From Railway Object Storage |
+| `STORAGE_S3_ENDPOINT` | S3 endpoint | `https://storage.railway.app` |
+| `STORAGE_S3_REGION` | S3 region | `auto` |
+| `STORAGE_S3_ACCESS_KEY_ID` | S3 access key | From Railway Object Storage |
+| `STORAGE_S3_SECRET_ACCESS_KEY` | S3 secret | From Railway Object Storage |
+
+### Common Issues & Fixes
+
+#### "Application failed to respond" / 502 Error
+1. Check `PORT=3000` is set on the service
+2. Verify the domain is attached to the correct service (twenty-volt-github)
+3. Check deploy logs show "Nest application successfully started"
+
+#### Domain not routing after project restore
+1. Go to service Settings → Networking
+2. Delete the existing domain
+3. Re-add the domain (Railway regenerates routing)
+
+#### Build fails - Dockerfile not found
+Ensure `railway.toml` exists in repo root with correct `dockerfilePath`.
+
+#### Storage/uploads not working
+Verify `STORAGE_S3_*` variables point to the correct environment's bucket.
+
+### Deployment Flow
+
+```
+GitHub Push → Railway detects branch → Builds Docker image → Deploys
+
+staging branch  →  staging environment
+prod branch     →  production-new environment
+```
+
+### DO NOT
+
+- Delete Railway environments without backup
+- Share storage buckets between environments
+- Remove `PORT` variable
+- Modify `railway.toml` without testing
+- Push directly to `prod` branch without testing on `staging`
+
+### Railway CLI Commands (via MCP)
+
+The Railway MCP server provides these tools:
+- `mcp__Railway__list-services` - List services in environment
+- `mcp__Railway__list-variables` - Show env vars for a service
+- `mcp__Railway__set-variables` - Set env vars
+- `mcp__Railway__get-logs` - View deployment logs
+- `mcp__Railway__deploy` - Trigger deployment
+
+### Upstream Sync Strategy
+
+This is a fork of [twentyhq/twenty](https://github.com/twentyhq/twenty). To sync upstream:
+
+```bash
+git fetch upstream
+git checkout staging
+git merge upstream/main
+# Resolve conflicts, test, then push
+git push origin staging
+```
+
+The `main` branch tracks upstream. Feature work happens on `staging`.
