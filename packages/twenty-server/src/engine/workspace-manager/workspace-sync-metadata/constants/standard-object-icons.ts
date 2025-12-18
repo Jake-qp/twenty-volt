@@ -41,4 +41,10 @@ export const STANDARD_OBJECT_ICONS = {
   workflowVersion: 'IconVersions',
   workflowAutomatedTrigger: 'IconSettingsAutomation',
   workspaceMember: 'IconUserCircle',
+  // VoltCRM Objects
+  voltcrmAsset: 'IconPhoto',
+  voltcrmProofPack: 'IconFolder',
+  voltcrmNicheTemplate: 'IconTemplate',
+  voltcrmMessageDraft: 'IconMail',
+  voltcrmImportBatch: 'IconUpload',
 } as const;

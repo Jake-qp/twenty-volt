@@ -27,6 +27,12 @@ import { WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard
 import { WorkflowVersionWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-version.workspace-entity';
 import { WorkflowWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow.workspace-entity';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
+// VoltCRM Entities
+import { VoltcrmAssetWorkspaceEntity } from 'src/modules/voltcrm/asset/standard-objects/asset.workspace-entity';
+import { VoltcrmProofPackWorkspaceEntity } from 'src/modules/voltcrm/proof-pack/standard-objects/proof-pack.workspace-entity';
+import { VoltcrmNicheTemplateWorkspaceEntity } from 'src/modules/voltcrm/niche-template/standard-objects/niche-template.workspace-entity';
+import { VoltcrmMessageDraftWorkspaceEntity } from 'src/modules/voltcrm/message-draft/standard-objects/message-draft.workspace-entity';
+import { VoltcrmImportBatchWorkspaceEntity } from 'src/modules/voltcrm/import-batch/standard-objects/import-batch.workspace-entity';
 
 // TODO: Maybe we should automate this with the DiscoverService of Nest.JS
 export const standardObjectMetadataDefinitions = [
@@ -59,4 +65,10 @@ export const standardObjectMetadataDefinitions = [
   PersonWorkspaceEntity,
   TaskWorkspaceEntity,
   TaskTargetWorkspaceEntity,
+  // VoltCRM Entities
+  VoltcrmAssetWorkspaceEntity,
+  VoltcrmProofPackWorkspaceEntity,
+  VoltcrmNicheTemplateWorkspaceEntity,
+  VoltcrmMessageDraftWorkspaceEntity,
+  VoltcrmImportBatchWorkspaceEntity,
 ];
