@@ -49,4 +49,10 @@ export const STANDARD_OBJECT_IDS = {
   workflowVersion: '20202020-d65d-4ab9-9344-d77bfb376a3d',
   workspaceMember: '20202020-3319-4234-a34c-82d5c0e881a6',
   workflowAutomatedTrigger: '20202020-3319-4234-a34c-7f3b9d2e4d1f',
+  // VoltCRM Objects
+  voltcrmAsset: '20202020-v001-v001-v001-000000000001',
+  voltcrmProofPack: '20202020-v001-v001-v001-000000000002',
+  voltcrmNicheTemplate: '20202020-v001-v001-v001-000000000003',
+  voltcrmMessageDraft: '20202020-v001-v001-v001-000000000004',
+  voltcrmImportBatch: '20202020-v001-v001-v001-000000000005',
 } as const;
