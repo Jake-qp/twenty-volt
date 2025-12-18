@@ -3,9 +3,47 @@
 ## Metadata
 - **Status:** `REVIEW`
 - **Branch:** `feat/voltcrm-pipeline-workflows`
-- **Depends On:** PR1 (Data Model) - MUST BE MERGED
+- **Commit:** `bbc23267d5`
+- **Depends On:** PR1 (Data Model) - MERGED
 - **Blocks:** PR4, PR5
 - **Estimated Scope:** ~5 files to create/modify
+
+---
+
+## IMPLEMENTATION NOTES (For Future Agents)
+
+### What Was Implemented
+1. **Opportunity stages replaced** with partner pipeline: IMPORTED → OUTREACH_ACTIVE → ENGAGED → WARM → MEETING → ACTIVE_PARTNER → DORMANT → DO_NOT_CONTACT
+2. **PlaybookModule** created with event listener pattern (not using Twenty's workflow engine)
+3. **Auto-task creation** when Opportunity moves to OUTREACH_ACTIVE (4 tasks at Day 0, 3, 7, 14)
+4. **Hot lead task** when Opportunity moves to WARM
+
+### Key Files Created
+```
+packages/twenty-server/src/modules/voltcrm/
+├── voltcrm.module.ts                                    # Parent module
+└── playbook/
+    ├── playbook.module.ts                               # NestJS module
+    ├── listeners/opportunity-stage-change.listener.ts   # Event listener
+    ├── services/playbook-executor.service.ts            # Task creation logic
+    ├── types/playbook.types.ts                          # TypeScript types
+    └── constants/outreach-cadence.constants.ts          # Cadence config
+```
+
+### Key Files Modified
+- `packages/twenty-server/src/modules/opportunity/standard-objects/opportunity.workspace-entity.ts` - Stage options
+- `packages/twenty-server/src/modules/modules.module.ts` - Added VoltcrmModule
+
+### Important Patterns for PR4/PR5
+- Use `@OnDatabaseBatchEvent('objectName', DatabaseEventAction.UPDATED)` for listening to entity changes
+- Use `GlobalWorkspaceOrmManager.getRepository()` with `shouldBypassPermissionChecks: true` for system operations
+- Use `buildSystemAuthContext(workspaceId)` for auth context
+- Tasks are linked to entities via `TaskTarget` records (taskId + opportunityId/companyId/personId)
+
+### Stage Values (For Reference)
+```typescript
+'IMPORTED' | 'OUTREACH_ACTIVE' | 'ENGAGED' | 'WARM' | 'MEETING' | 'ACTIVE_PARTNER' | 'DORMANT' | 'DO_NOT_CONTACT'
+```
 
 ---
 
