@@ -133,53 +133,20 @@ STORAGE_S3_REGION=auto
 
 ## Deployment Guide
 
-### How Deployment Works
+### Automatic Deployment
 
-Deployments use a **CI/CD pipeline** instead of Railway's on-platform builds:
-
-1. **Push to branch** → GitHub Actions workflow triggers
-2. **Build Docker image** → BuildKit builds with caching (~4 min with cache)
-3. **Push to GHCR** → Image pushed to `ghcr.io/jake-qp/twenty-volt`
-4. **Railway pulls image** → Railway detects new image and deploys (~30s)
-
-This approach reduces deploy time from 7-9 minutes to ~4-5 minutes with reliable caching.
-
-### Triggering Deployments
+Railway automatically deploys when you push to the connected branch:
 
 ```bash
 # Deploy to staging
 git checkout staging
 git push origin staging
-# → Triggers cd-railway-staging.yml → Builds and pushes staging-latest
 
 # Deploy to production
 git checkout prod
 git merge staging  # After testing on staging
 git push origin prod
-# → Triggers cd-railway-prod.yml → Builds and pushes prod-latest
 ```
-
-### Workflow Files
-
-| File | Trigger | Image Tag |
-|------|---------|-----------|
-| `.github/workflows/cd-railway-staging.yml` | Push to `staging` | `staging-latest`, `staging-<sha>` |
-| `.github/workflows/cd-railway-prod.yml` | Push to `prod` | `prod-latest`, `prod-<sha>` |
-
-### Railway Configuration
-
-Railway services must be configured to pull from GHCR:
-
-| Environment | Image |
-|-------------|-------|
-| staging | `ghcr.io/jake-qp/twenty-volt:staging-latest` |
-| production-new | `ghcr.io/jake-qp/twenty-volt:prod-latest` |
-
-To configure:
-1. Go to Railway Dashboard → Service → Settings → Source
-2. Change source type to "Docker Image"
-3. Set image URL (see table above)
-4. Enable "Check for Updates"
 
 ### Manual Deployment (Railway CLI)
 
