@@ -131,11 +131,67 @@ STORAGE_S3_REGION=auto
 
 ---
 
+## Local Development (Required Before Deployment)
+
+**All changes MUST be tested locally before pushing to staging.**
+
+### Start Local Environment
+
+```bash
+# Using the dev script
+./scripts/dev.sh start
+
+# Or using Claude Code
+/project:dev
+```
+
+### Verify Everything Works
+
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:3001 |
+| Backend | http://localhost:3000 |
+| GraphQL | http://localhost:3000/graphql |
+
+Login: Click "Continue" with the pre-filled email.
+
+### Run Tests
+
+```bash
+npx nx test twenty-front
+npx nx test twenty-server
+
+# Or using Claude Code
+/project:test
+```
+
+### Check Status
+
+```bash
+./scripts/dev.sh status
+
+# Or using Claude Code
+/project:dev status
+```
+
+### Stop Local Environment
+
+```bash
+./scripts/dev.sh stop
+
+# Or using Claude Code
+/project:dev stop
+```
+
+---
+
 ## Deployment Guide
 
 ### Automatic Deployment
 
-Railway automatically deploys when you push to the connected branch:
+Railway automatically deploys when you push to the connected branch.
+
+**IMPORTANT**: Only push after local testing passes!
 
 ```bash
 # Deploy to staging

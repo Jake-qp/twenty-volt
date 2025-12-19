@@ -6,6 +6,18 @@ model: sonnet
 
 Deploy to staging environment.
 
+## LOCAL TESTING REQUIRED
+
+**Before deploying, you MUST verify local testing passed:**
+
+1. **Local dev running**: Run `/project:dev status` - all services must show green
+2. **Tests pass locally**: Run `/project:test` - no failures
+3. **Manual verification**: Changes tested at http://localhost:3001
+
+If local testing was not done, STOP and ask the user to run `/project:dev` first.
+
+---
+
 ## Workflow
 
 ### 1. PRE-FLIGHT CHECKS

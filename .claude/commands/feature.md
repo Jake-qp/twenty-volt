@@ -56,3 +56,16 @@ Report:
 - Tests added
 - Any upstream conflict risks
 - Suggested commit message
+
+---
+
+## Before Committing
+
+**Local testing is REQUIRED before committing:**
+
+1. Ensure `/project:dev` is running (or run `/project:dev status` to check)
+2. Manually verify the feature works at http://localhost:3001
+3. Run `/project:test` to ensure all tests pass
+4. Only then proceed with `/commit`
+
+**Do NOT push to staging without local verification.**

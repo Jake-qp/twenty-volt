@@ -58,3 +58,16 @@ Provide:
 - Issues found (critical/warning/info)
 - Suggestions for improvement
 - Ready to commit? (yes/no with reasons)
+
+---
+
+## Reminder
+
+**Code review is not a substitute for local testing.**
+
+Before committing:
+1. Ensure `/project:dev` is running
+2. Manually test changes at http://localhost:3001
+3. Run `/project:test` to verify all tests pass
+
+Only then proceed with `/commit`.

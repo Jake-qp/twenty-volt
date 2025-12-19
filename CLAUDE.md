@@ -2,6 +2,42 @@
 
 This file provides guidance to Claude Code for the VoltCRM project (a fork of twentyhq/twenty).
 
+---
+
+## Vibe Coder Quick Start
+
+**Start local dev (one command):**
+```
+/project:dev
+```
+
+**Other useful commands:**
+| Command | What it does |
+|---------|--------------|
+| `/project:dev` | Start databases + servers |
+| `/project:dev stop` | Stop everything |
+| `/project:dev status` | Check what's running |
+| `/project:test` | Run tests |
+| `/project:review` | Review your changes |
+| `/commit` | Commit with good message |
+
+**URLs when running locally:**
+- Frontend: http://localhost:3001
+- Backend: http://localhost:3000
+- Login: Just click "Continue" (email is pre-filled)
+
+**Development Workflow (ALWAYS follow this order):**
+1. `/project:dev` - Start local environment
+2. Make your changes
+3. Test at http://localhost:3001
+4. `/project:test` - Run tests
+5. `/commit` - Commit changes
+6. `git push origin staging` - Deploy to staging
+
+**IMPORTANT**: Never push to staging without testing locally first!
+
+---
+
 ## Context Hygiene
 
 - Use `/clear` between unrelated tasks to reset context

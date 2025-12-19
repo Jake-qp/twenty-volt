@@ -7,6 +7,17 @@ model: haiku
 
 Create commit: $ARGUMENTS
 
+## Pre-Commit Checklist
+
+**Before committing, ensure:**
+- Local dev is running (`/project:dev status` shows all green)
+- You've tested your changes at http://localhost:3001
+- Tests pass (`/project:test`)
+
+If not done, remind the user to test locally first.
+
+---
+
 ## Workflow
 
 ### 1. CHECK STATUS
