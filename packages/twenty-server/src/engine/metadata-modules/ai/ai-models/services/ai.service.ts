@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { LanguageModel, type ModelMessage, streamText } from 'ai';
+import { generateText, LanguageModel, type ModelMessage, streamText } from 'ai';
 
 import { AI_TELEMETRY_CONFIG } from 'src/engine/metadata-modules/ai/ai-models/constants/ai-telemetry.const';
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
@@ -43,5 +43,27 @@ export class AiService {
       maxOutputTokens: options?.maxOutputTokens,
       experimental_telemetry: AI_TELEMETRY_CONFIG,
     });
+  }
+
+  async generateText({
+    messages,
+    options,
+  }: {
+    messages: ModelMessage[];
+    options: {
+      temperature?: number;
+      maxOutputTokens?: number;
+      model: LanguageModel;
+    };
+  }): Promise<string> {
+    const result = await generateText({
+      model: options.model,
+      messages,
+      temperature: options?.temperature,
+      maxOutputTokens: options?.maxOutputTokens,
+      experimental_telemetry: AI_TELEMETRY_CONFIG,
+    });
+
+    return result.text;
   }
 }

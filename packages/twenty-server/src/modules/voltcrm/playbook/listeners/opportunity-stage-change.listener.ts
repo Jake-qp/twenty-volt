@@ -9,7 +9,7 @@ import {
   OUTREACH_CADENCE,
   WARM_LEAD_STAGE,
 } from 'src/modules/voltcrm/playbook/constants/outreach-cadence.constants';
-import { PlaybookExecutorService } from 'src/modules/voltcrm/playbook/services/playbook-executor.service';
+import { type PlaybookExecutorService } from 'src/modules/voltcrm/playbook/services/playbook-executor.service';
 
 type OpportunityRecord = {
   id: string;

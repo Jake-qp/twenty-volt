@@ -7,6 +7,7 @@ import { WORKSPACE_MEMBERS_ACTIONS_CONFIG } from '@/action-menu/actions/record-a
 import { type ActionConfig } from '@/action-menu/actions/types/ActionConfig';
 import { CoreObjectNameSingular } from '@/object-metadata/types/CoreObjectNameSingular';
 import { type ObjectMetadataItem } from '@/object-metadata/types/ObjectMetadataItem';
+import { VOLTCRM_TASK_ACTIONS_CONFIG } from '@/voltcrm/actions/constants/VoltcrmActionsConfig';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getActionConfig = ({
@@ -36,6 +37,12 @@ export const getActionConfig = ({
     }
     case CoreObjectNameSingular.Company: {
       return DEFAULT_RECORD_ACTIONS_CONFIG;
+    }
+    case CoreObjectNameSingular.Task: {
+      return {
+        ...DEFAULT_RECORD_ACTIONS_CONFIG,
+        ...VOLTCRM_TASK_ACTIONS_CONFIG,
+      };
     }
     default: {
       return DEFAULT_RECORD_ACTIONS_CONFIG;
