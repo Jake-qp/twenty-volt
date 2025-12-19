@@ -1224,29 +1224,20 @@ export const STANDARD_OBJECTS = {
           },
         },
         viewGroups: {
-          imported: {
+          new: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf1',
           },
-          outreachActive: {
+          screening: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf2',
           },
-          engaged: {
+          meeting: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf3',
           },
-          warm: {
+          proposal: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf4',
           },
-          meeting: {
+          customer: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf5',
-          },
-          activePartner: {
-            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf6',
-          },
-          dormant: {
-            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf7',
-          },
-          doNotContact: {
-            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf8',
           },
         },
       },
@@ -1564,40 +1555,32 @@ export const STANDARD_OBJECTS = {
         universalIdentifier:
           TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.workspaceMember,
       },
-      targetPerson: {
-        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetPerson,
+      person: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.person,
       },
-      targetCompany: {
-        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetCompany,
+      company: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.company,
       },
-      targetOpportunity: {
+      opportunity: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.opportunity,
+      },
+      task: { universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.task },
+      note: { universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.note },
+      workflow: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.workflow,
+      },
+      workflowVersion: {
         universalIdentifier:
-          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetOpportunity,
+          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.workflowVersion,
       },
-      targetTask: {
-        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetTask,
+      workflowRun: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.workflowRun,
       },
-      targetNote: {
-        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetNote,
+      dashboard: {
+        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.dashboard,
       },
-      targetWorkflow: {
-        universalIdentifier:
-          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetWorkflow,
-      },
-      targetWorkflowVersion: {
-        universalIdentifier:
-          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetWorkflowVersion,
-      },
-      targetWorkflowRun: {
-        universalIdentifier:
-          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetWorkflowRun,
-      },
-      targetDashboard: {
-        universalIdentifier:
-          TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetDashboard,
-      },
-      targetCustom: {
-        universalIdentifier: TIMELINE_ACTIVITY_STANDARD_FIELD_IDS.targetCustom,
+      custom: {
+        universalIdentifier: '20202020-a9b2-4f85-b3c7-6d8e9f1a4c2b',
       },
       linkedRecordCachedName: {
         universalIdentifier:
