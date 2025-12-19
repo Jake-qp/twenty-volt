@@ -46,16 +46,52 @@ PR1 (Data Model) ─┬─► PR2 (Workflows) ─► PR4 (AI) ─► PR5 (VA Que
 
 ## Task Status Tracking
 
-| PR | Status | Branch | Depends On |
-|----|--------|--------|------------|
-| PR1 | `MERGED` | `feat/voltcrm-data-model` | None |
-| PR2 | `MERGED` | `feat/voltcrm-pipeline-workflows` | PR1 |
-| PR3 | `MERGED` | `feat/voltcrm-asset-library` | PR1 |
-| PR4 | `NOT_STARTED` | `feat/voltcrm-ai-personalization` | PR1, PR3, PR2 |
-| PR5 | `NOT_STARTED` | `feat/voltcrm-va-queue` | PR1, PR4 |
-| PR6 | `NOT_STARTED` | `feat/voltcrm-csv-import` | PR1 |
+| PR | Status | Branch | Depends On | Notes |
+|----|--------|--------|------------|-------|
+| PR1 | `MERGED` | `feat/voltcrm-data-model` | None | ✅ Complete |
+| PR2 | `NEEDS_REFACTOR` | `feat/voltcrm-visible-workflows` | PR1 | Convert hidden automation to visible workflows |
+| PR3 | `MERGED` | `feat/voltcrm-asset-library` | PR1 | ✅ Complete |
+| PR4 | `NOT_STARTED` | `feat/voltcrm-ai-personalization` | PR1, PR2, PR3 | Core differentiator - AI draft generation |
+| PR5 | `NOT_STARTED` | `feat/voltcrm-va-queue` | PR1, PR2, PR4 | VA Queue + Playbook visibility + Future tasks |
+| PR6 | `SCOPE_CHANGED` | `feat/voltcrm-import-hooks` | PR1 | Use Twenty's import + add normalization hooks |
 
-**Status values:** `NOT_STARTED` | `IN_PROGRESS` | `BLOCKED` | `REVIEW` | `MERGED`
+**Status values:** `NOT_STARTED` | `IN_PROGRESS` | `BLOCKED` | `REVIEW` | `MERGED` | `NEEDS_REFACTOR` | `SCOPE_CHANGED`
+
+---
+
+## UX Audit Complete (December 2024)
+
+A comprehensive UI/UX audit was completed. See `docs/prd/UX-AUDIT.md` for full details.
+
+**Key Findings:**
+1. Admin playbook configuration uses Twenty's built-in Workflow Builder (no custom UI needed)
+2. VA needs visibility into playbook context (PlaybookInfoCard added to PR5)
+3. VA needs to see scheduled future tasks (FutureTasksList added to PR5)
+
+**Workflow Customization:** Admins can fully customize playbooks (add/remove steps, change timing, change task types) via Settings → Workflows after PR2 refactor.
+
+---
+
+## Implementation Order (December 2024 Update)
+
+Based on UX audit, the recommended order is:
+
+1. **PR2 Refactor** - Convert hidden playbooks to visible Workflows (HIGH priority)
+   - Enables admin customization via Twenty's Workflow Builder
+   - Prerequisite for VA playbook visibility in PR5
+2. **PR4** - AI Personalization (HIGH - core feature)
+   - Draft generation with templates and proof assets
+3. **PR5** - VA Queue custom page (HIGH)
+   - Daily task queue with outcome logging
+   - **NEW:** PlaybookInfoCard for automation visibility
+   - **NEW:** FutureTasksList for scheduled task awareness
+4. **PR6** - Import normalization hooks only (LOW - reduced scope)
+
+### Key Findings from UX Audit:
+- **Admin UX:** Twenty's Workflow Builder provides full customization (add/remove/reorder steps, change timing, change task types)
+- **VA UX Gap:** VAs couldn't see playbook context - fixed by adding PlaybookInfoCard and FutureTasksList to PR5
+- **No custom Playbook Editor needed:** Twenty's UI is sufficient for admin workflow management
+- Twenty has built-in CSV import with column mapping - PR6 scope reduced to hooks only
 
 ## Agent Handoff Protocol
 

@@ -66,7 +66,7 @@ We are not “email blasting.” We are doing **relationship outreach** to local
 
 ## Module B — Partner Pipeline + Playbooks (Cadences)
 
-Use Deals as the “Partner Opportunity” and Twenty workflows to create tasks when stage changes .
+Use Deals as the "Partner Opportunity" and Twenty workflows to create tasks when stage changes.
 
 **Pipeline stages (MVP)**
 
@@ -74,8 +74,30 @@ Use Deals as the “Partner Opportunity” and Twenty workflows to create tasks 
 
 **Playbook behavior**
 
-- When Deal enters **Outreach Active**, create a fixed cadence of tasks (email/call/mailer/etc.) .
-- When Deal becomes **Warm**, notify Owner .
+- When Deal enters **Outreach Active**, create a cadence of tasks (email/call/mailer/etc.)
+- When Deal becomes **Warm**, notify Owner
+
+**Playbook Customization (Admin UX)**
+
+Admins configure playbooks via **Settings → Workflows** using Twenty's built-in Workflow Builder:
+
+| What Admins Can Customize | How |
+|---------------------------|-----|
+| Add/remove steps | Drag actions onto visual canvas |
+| Change timing | Edit Delay action (days/hours/minutes) |
+| Change task types | Edit CREATE_RECORD action field values |
+| Add conditions | Insert Filter action (e.g., only for Plumber niche) |
+| Reorder steps | Drag to reorder on canvas |
+| Enable/disable | Toggle switch |
+
+**Default playbooks are starting templates** — admins can fully customize based on what works for their business. No developer help required.
+
+**VA Playbook Visibility**
+
+VAs can see automation context in the task drawer:
+- Which playbook created this task
+- Step position (e.g., "Step 2 of 4")
+- What's scheduled next for this contact
 
 ## Module C — Niche Asset Library (Proof)
 

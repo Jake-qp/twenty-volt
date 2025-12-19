@@ -1,17 +1,86 @@
 # PR2: Pipeline & Playbook Workflows
 
 ## Metadata
-- **Status:** `MERGED`
-- **Branch:** `feat/voltcrm-pipeline-workflows`
-- **PR:** #4 (merged to staging)
-- **Merge Commit:** `96065ff2a98fbe8dad3702e4a39d2422f550951a`
+- **Status:** `NEEDS_REFACTOR`
+- **Branch:** `feat/voltcrm-visible-workflows` (NEW - create from staging)
+- **Original Branch:** `feat/voltcrm-pipeline-workflows` (merged but needs refactor)
 - **Depends On:** PR1 (Data Model) - MERGED
 - **Blocks:** PR4, PR5
-- **Estimated Scope:** ~5 files to create/modify
+- **Estimated Scope:** ~10 files to modify
 
 ---
 
-## IMPLEMENTATION NOTES (For Future Agents)
+## ⚠️ REFACTOR REQUIRED
+
+**Problem Identified (Dec 2024):** The current implementation uses hidden event listeners that are NOT visible to users in Settings → Workflows.
+
+**Issue:**
+- `OpportunityStageChangeListener` directly creates Task records
+- Users CANNOT see what automation exists
+- Users CANNOT edit, disable, or customize the playbooks
+- No audit trail in the Workflows UI
+
+**Required Fix:** Convert hidden playbooks to real `Workflow` + `WorkflowVersion` records that:
+- Appear in Settings → Workflows
+- Can be enabled/disabled by users
+- Can be edited without developer help
+- Show execution history
+
+**See "REFACTOR WORKFLOW" section below for implementation details.**
+
+---
+
+## Admin Workflow Customization (CRITICAL UX REQUIREMENT)
+
+### Why This Matters
+
+Admins need **full control** over playbook automation - not just timing, but everything:
+- What steps are in the playbook
+- What type of task each step creates (email, call, letter, etc.)
+- When each step fires (day 0, 3, 7, 14, etc.)
+- What content/templates are used
+- Ability to add, remove, or reorder steps
+
+### How This Is Achieved
+
+**Twenty's built-in Workflow Builder provides all of this.** Once playbooks are converted to real Workflow records, admins can:
+
+1. **Go to Settings → Workflows**
+2. **Click on a playbook** (e.g., "Partner Outreach Playbook")
+3. **See visual canvas** with all steps connected
+4. **Edit any step:**
+   - Change delay timing (days/hours/minutes)
+   - Change task type (email → call)
+   - Change task title/content
+   - Add conditions (only fire if niche = "Plumber")
+5. **Add new steps** - Drag in additional actions
+6. **Remove steps** - Delete what doesn't work
+7. **Reorder steps** - Change the sequence
+8. **Enable/disable** - Toggle workflow on/off
+
+### What Admins Can Configure
+
+| Customization | How | Example |
+|---------------|-----|---------|
+| **Add steps** | Drag "Create Record" action onto canvas | Add 5th follow-up |
+| **Remove steps** | Delete action from canvas | Remove "Final Touch" |
+| **Change timing** | Edit Delay action | Change day 3 → day 5 |
+| **Change task type** | Edit CREATE_RECORD field value | Email → Call |
+| **Add conditions** | Insert Filter action | Only for Plumber niche |
+| **Change trigger** | Edit trigger settings | Fire on different stage |
+| **Disable workflow** | Toggle switch | Pause all automation |
+
+### Seeded Workflows Are Starting Points
+
+The default playbooks seeded on workspace init are **templates, not fixed**:
+- "Partner Outreach Playbook" (day 0, 3, 7, 14) - Admin can change to any schedule
+- "Hot Lead Alert" (on WARM stage) - Admin can change trigger or actions
+
+**Each playbook will evolve over time** as admins learn what works for their business.
+
+---
+
+## CURRENT IMPLEMENTATION (What Was Built - Needs Refactor)
 
 ### What Was Implemented
 1. **Opportunity stages replaced** with partner pipeline: IMPORTED → OUTREACH_ACTIVE → ENGAGED → WARM → MEETING → ACTIVE_PARTNER → DORMANT → DO_NOT_CONTACT
@@ -307,3 +376,193 @@ Verify notification service is configured and user preferences allow notificatio
 - [Workflow Engine Architecture](../../IMPLEMENTATION-PLAN.md#phase-2-partner-pipeline--playbook-workflows)
 - [Opportunity Entity](../../../packages/twenty-server/src/modules/opportunity/standard-objects/opportunity.workspace-entity.ts)
 - [Original PRD - Module B](../PRD-V1B.md#module-b--partner-pipeline--playbooks-cadences)
+
+---
+
+# REFACTOR WORKFLOW (NEW - December 2024)
+
+## Objective
+
+Convert the hidden PlaybookModule to real Workflow records that appear in Twenty's Settings → Workflows UI.
+
+---
+
+## AGENT WORKFLOW (Refactor)
+
+### Phase 0: Research Twenty's Workflow System
+
+Study these files to understand how to create workflows programmatically:
+
+```
+# Workflow entities:
+packages/twenty-server/src/modules/workflow/common/standard-objects/workflow.workspace-entity.ts
+packages/twenty-server/src/modules/workflow/common/standard-objects/workflow-version.workspace-entity.ts
+packages/twenty-server/src/modules/workflow/common/standard-objects/workflow-run.workspace-entity.ts
+
+# Workflow triggers:
+packages/twenty-server/src/modules/workflow/workflow-trigger/types/workflow-trigger.type.ts
+packages/twenty-server/src/modules/workflow/workflow-trigger/automated-trigger/
+
+# Workflow actions (especially CREATE_RECORD):
+packages/twenty-server/src/modules/workflow/workflow-executor/workflow-actions/
+```
+
+**Key Questions to Answer:**
+1. How is `WorkflowVersion.trigger` JSON structured for DATABASE_EVENT triggers?
+2. How is `WorkflowVersion.steps` JSON structured for CREATE_RECORD actions?
+3. How do existing workflows get seeded on workspace creation?
+
+### Phase 1: Create Workflow Seeder
+
+**File:** `packages/twenty-server/src/modules/voltcrm/playbook/services/playbook-workflow-seeder.service.ts`
+
+Create a service that seeds these workflows on workspace initialization:
+
+**Workflow 1: "Partner Outreach Playbook"**
+```typescript
+{
+  name: "Partner Outreach Playbook",
+  trigger: {
+    type: "DATABASE_EVENT",
+    settings: {
+      eventName: "opportunity.updated",
+      objectType: "opportunity",
+      condition: { stage: { eq: "OUTREACH_ACTIVE" } }
+    }
+  },
+  steps: [
+    {
+      type: "CREATE_RECORD",
+      objectType: "task",
+      data: { title: "Initial Email - {{opportunity.name}}", dueAt: "{{now}}" }
+    },
+    {
+      type: "CREATE_RECORD",
+      objectType: "task",
+      data: { title: "Follow-up Call - {{opportunity.name}}", dueAt: "{{now + 3 days}}" }
+    },
+    {
+      type: "CREATE_RECORD",
+      objectType: "task",
+      data: { title: "Second Email - {{opportunity.name}}", dueAt: "{{now + 7 days}}" }
+    },
+    {
+      type: "CREATE_RECORD",
+      objectType: "task",
+      data: { title: "Final Touch - {{opportunity.name}}", dueAt: "{{now + 14 days}}" }
+    }
+  ]
+}
+```
+
+**Workflow 2: "Hot Lead Alert"**
+```typescript
+{
+  name: "Hot Lead Alert",
+  trigger: {
+    type: "DATABASE_EVENT",
+    settings: {
+      eventName: "opportunity.updated",
+      objectType: "opportunity",
+      condition: { stage: { eq: "WARM" } }
+    }
+  },
+  steps: [
+    {
+      type: "CREATE_RECORD",
+      objectType: "task",
+      data: {
+        title: "HOT LEAD: {{opportunity.name}}",
+        dueAt: "{{now}}",
+        status: "TODO"
+      }
+    }
+  ]
+}
+```
+
+### Phase 2: Remove Hidden Listener
+
+**File to modify:** `packages/twenty-server/src/modules/voltcrm/playbook/listeners/opportunity-stage-change.listener.ts`
+
+Either:
+- Delete this file entirely, OR
+- Keep it but make it conditional (only run if workflow doesn't exist)
+
+### Phase 3: Hook into Workspace Initialization
+
+Find where workspace initialization happens and add the workflow seeder:
+
+```
+# Look for workspace creation hooks:
+packages/twenty-server/src/engine/core-modules/workspace/
+packages/twenty-server/src/engine/core-modules/seed-manager/
+```
+
+### Phase 4: Testing
+
+```bash
+# TypeScript check
+npx nx typecheck twenty-server
+
+# Lint
+npx nx lint twenty-server --fix
+
+# Manual testing:
+# 1. Create fresh workspace (or reset database)
+# 2. Navigate to Settings → Workflows
+# 3. Verify "Partner Outreach Playbook" appears
+# 4. Verify "Hot Lead Alert" appears
+# 5. Test enabling/disabling workflows
+# 6. Test that workflow triggers when Opportunity stage changes
+```
+
+### Phase 5: Commit
+
+```bash
+git checkout staging
+git pull origin staging
+git checkout -b feat/voltcrm-visible-workflows
+# ... make changes ...
+git add .
+git commit -m "refactor(voltcrm): convert playbooks to visible workflows
+
+- Remove hidden OpportunityStageChangeListener
+- Create PlaybookWorkflowSeeder service
+- Seed 'Partner Outreach Playbook' workflow on workspace init
+- Seed 'Hot Lead Alert' workflow on workspace init
+- Users can now see, edit, and disable playbooks in Settings → Workflows
+
+Fixes UX issue where automation was invisible to users."
+
+git push -u origin feat/voltcrm-visible-workflows
+```
+
+---
+
+## Acceptance Criteria (Refactor)
+
+### Visibility
+- [ ] Hidden listener removed or disabled
+- [ ] "Partner Outreach Playbook" appears in Settings → Workflows
+- [ ] "Hot Lead Alert" appears in Settings → Workflows
+
+### Admin Customization (CRITICAL)
+- [ ] Admin can add new steps to playbook
+- [ ] Admin can remove steps from playbook
+- [ ] Admin can change step timing (days/hours/minutes)
+- [ ] Admin can change task types (email → call)
+- [ ] Admin can reorder steps
+- [ ] Admin can enable/disable workflows
+- [ ] Admin can edit workflow trigger conditions
+- [ ] Changes only affect NEW contacts (in-progress playbooks continue)
+
+### Execution
+- [ ] Workflow execution creates tasks correctly
+- [ ] Existing functionality preserved (same tasks created)
+- [ ] Task targets (Opportunity, Company) linked correctly
+
+### Quality
+- [ ] TypeScript compiles without errors
+- [ ] Lint passes
+- [ ] Unit tests for workflow seeding

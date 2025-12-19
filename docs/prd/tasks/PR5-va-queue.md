@@ -3,9 +3,9 @@
 ## Metadata
 - **Status:** `NOT_STARTED`
 - **Branch:** `feat/voltcrm-va-queue`
-- **Depends On:** PR1 (Data Model), PR4 (AI Personalization) - BOTH MUST BE MERGED
+- **Depends On:** PR1 (Data Model), PR2 (Visible Workflows), PR4 (AI Personalization) - ALL MUST BE MERGED
 - **Blocks:** None
-- **Estimated Scope:** ~15 frontend files
+- **Estimated Scope:** ~18 frontend files
 
 ---
 
@@ -16,6 +16,8 @@ Build the VA Today Queue page - a dedicated interface optimized for daily outrea
 - Inline outcome logging
 - Quick stage transitions
 - Suppression warnings for DNC contacts
+- **Playbook visibility** - VA can see automation context
+- **Future tasks view** - VA can see what's scheduled next
 
 ---
 
@@ -232,7 +234,112 @@ Stats bar showing:
 - Completed today
 - By type breakdown (emails/calls)
 
-#### Step 3.10: Create Main Page Component
+#### Step 3.10: Create Playbook Info Card (NEW - UX Audit Requirement)
+
+**File:** `packages/twenty-front/src/modules/voltcrm/va-queue/components/PlaybookInfoCard.tsx`
+
+Shows automation context for tasks created by playbooks:
+
+```typescript
+type PlaybookInfoCardProps = {
+  taskId: string;
+  workflowRunId?: string; // If task was created by workflow
+};
+
+export const PlaybookInfoCard = ({ taskId, workflowRunId }: PlaybookInfoCardProps) => {
+  // Query workflow run to get:
+  // - Workflow name (e.g., "Partner Outreach Playbook")
+  // - Current step position (e.g., 2 of 4)
+  // - Upcoming steps with due dates
+
+  // Display:
+  // ┌─────────────────────────────────────┐
+  // │ 📋 Part of: Partner Outreach Playbook│
+  // │ Step 2 of 4                          │
+  // │ ─────────────────────────────────── │
+  // │ Next: "Second Email" in 4 days       │
+  // │ After: "Final Touch" in 11 days      │
+  // └─────────────────────────────────────┘
+};
+```
+
+**Display Elements:**
+- Workflow name with icon
+- Current step position ("Step 2 of 4")
+- Divider
+- Next scheduled task with relative time
+- Subsequent tasks (collapsed by default)
+- Link to workflow in Settings (admin only)
+
+**When to Show:**
+- Only for tasks created by workflow automation
+- Hidden for manually created tasks
+
+#### Step 3.11: Create Future Tasks List (NEW - UX Audit Requirement)
+
+**File:** `packages/twenty-front/src/modules/voltcrm/va-queue/components/FutureTasksList.tsx`
+
+Shows ALL scheduled tasks for the current contact/opportunity:
+
+```typescript
+type FutureTasksListProps = {
+  opportunityId?: string;
+  contactId?: string;
+  currentTaskId: string; // Exclude current task from list
+};
+
+export const FutureTasksList = ({ opportunityId, contactId, currentTaskId }: FutureTasksListProps) => {
+  // Query tasks where:
+  // - opportunityId matches OR contactId matches
+  // - dueAt > now
+  // - id != currentTaskId
+  // - status != DONE
+  // Order by dueAt ascending
+
+  // Display:
+  // ┌─────────────────────────────────────┐
+  // │ 📅 Scheduled Tasks (3)              │
+  // │ ─────────────────────────────────── │
+  // │ Dec 22 - Follow-up Call             │
+  // │ Dec 28 - Second Email               │
+  // │ Jan 4  - Final Touch                │
+  // └─────────────────────────────────────┘
+};
+```
+
+**Display Elements:**
+- Header with count
+- List of upcoming tasks with:
+  - Due date (formatted)
+  - Task title
+  - Task type icon (email/call/letter)
+- "No scheduled tasks" empty state
+- Collapsible if more than 5 tasks
+
+**Purpose:**
+- VA knows what's coming next for this contact
+- VA can avoid conflicting with scheduled automation
+- VA can plan follow-up timing
+
+#### Step 3.12: Create Future Tasks Hook
+
+**File:** `packages/twenty-front/src/modules/voltcrm/va-queue/hooks/useFutureTasks.ts`
+
+```typescript
+export const useFutureTasks = (opportunityId?: string, contactId?: string) => {
+  // Query tasks with dueAt > now
+  // Filter by opportunityId or contactId
+  // Return sorted by dueAt ascending
+
+  return {
+    futureTasks: Task[],
+    loading: boolean,
+    error: Error | null,
+  };
+};
+```
+
+#### Step 3.13: Create Main Page Component
 
 **File:** `packages/twenty-front/src/modules/voltcrm/va-queue/components/VAQueuePage.tsx`
 
@@ -722,6 +829,7 @@ git push -u origin feat/voltcrm-va-queue
 | `va-queue/hooks/useTaskOutcome.ts` | Update task outcome |
 | `va-queue/hooks/useQuickStageMove.ts` | Move opportunity stage |
 | `va-queue/hooks/useContactSuppression.ts` | Check suppression status |
+| `va-queue/hooks/useFutureTasks.ts` | Fetch scheduled future tasks |
 | `va-queue/states/vaQueueState.ts` | Recoil state |
 | `va-queue/components/VAQueuePage.tsx` | Main page |
 | `va-queue/components/VAQueueTaskList.tsx` | Task list container |
@@ -730,11 +838,14 @@ git push -u origin feat/voltcrm-va-queue
 | `va-queue/components/QuickStageMove.tsx` | Stage selector |
 | `va-queue/components/SuppressionWarning.tsx` | DNC warning banner |
 | `va-queue/components/VAQueueStats.tsx` | Stats display |
+| `va-queue/components/PlaybookInfoCard.tsx` | Playbook automation context |
+| `va-queue/components/FutureTasksList.tsx` | Scheduled tasks list |
 
 ---
 
 ## Acceptance Criteria
 
+### Core Queue Functionality
 - [ ] VA Queue page accessible at `/voltcrm/va-queue`
 - [ ] Shows only tasks due today and overdue
 - [ ] Overdue tasks highlighted and sorted first
@@ -745,9 +856,26 @@ git push -u origin feat/voltcrm-va-queue
 - [ ] Generate Draft button disabled for suppressed contacts
 - [ ] Can group tasks by date/stage/niche
 - [ ] Stats bar shows accurate counts
+
+### Playbook Visibility (NEW - UX Audit Requirement)
+- [ ] PlaybookInfoCard shows for workflow-generated tasks
+- [ ] Shows workflow name (e.g., "Partner Outreach Playbook")
+- [ ] Shows step position (e.g., "Step 2 of 4")
+- [ ] Shows next scheduled task with relative time
+- [ ] Hidden for manually created tasks
+
+### Future Tasks Visibility (NEW - UX Audit Requirement)
+- [ ] FutureTasksList shows ALL scheduled tasks for contact/opportunity
+- [ ] Tasks sorted by due date ascending
+- [ ] Shows task title, type icon, and due date
+- [ ] Empty state when no future tasks
+- [ ] Collapsible when more than 5 tasks
+
+### Quality
 - [ ] Page is optimized for VA daily workflow
 - [ ] TypeScript compiles without errors
 - [ ] Lint passes
+- [ ] Unit tests for hooks and components
 
 ---
 
