@@ -6,6 +6,7 @@ import { DataSource, QueryFailedError } from 'typeorm';
 import { type WorkspaceSyncContext } from 'src/engine/workspace-manager/workspace-sync-metadata/interfaces/workspace-sync-context.interface';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMetadataVersionService } from 'src/engine/metadata-modules/workspace-metadata-version/services/workspace-metadata-version.service';
 import {
   WorkspaceMigrationEntity,
@@ -42,6 +43,7 @@ export class WorkspaceSyncMetadataService {
     private readonly workspaceSyncRoleService: WorkspaceSyncRoleService,
     private readonly workspaceSyncAgentService: WorkspaceSyncAgentService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   /**
@@ -267,6 +269,11 @@ export class WorkspaceSyncMetadataService {
         workspaceId: context.workspaceId,
         flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
       });
+      // Invalidate rolesPermissions cache so new objects get proper permissions
+      await this.workspaceCacheService.invalidateAndRecompute(
+        context.workspaceId,
+        ['rolesPermissions'],
+      );
     }
 
     return {
