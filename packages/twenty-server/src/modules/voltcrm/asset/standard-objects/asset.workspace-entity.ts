@@ -18,7 +18,6 @@ import { WorkspaceRelation } from 'src/engine/twenty-orm/decorators/workspace-re
 import { WorkspaceIsFieldUIReadOnly } from 'src/engine/twenty-orm/decorators/workspace-is-field-ui-readonly.decorator';
 import { VOLTCRM_ASSET_STANDARD_FIELD_IDS } from 'src/engine/workspace-manager/workspace-sync-metadata/constants/standard-field-ids';
 import { STANDARD_OBJECT_ICONS } from 'src/engine/workspace-manager/workspace-sync-metadata/constants/standard-object-icons';
-import { AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objects/attachment.workspace-entity';
 import { VoltcrmMessageDraftWorkspaceEntity } from 'src/modules/voltcrm/message-draft/standard-objects/message-draft.workspace-entity';
 
 @WorkspaceEntity({
@@ -207,19 +206,6 @@ export class VoltcrmAssetWorkspaceEntity extends BaseWorkspaceEntity {
   createdBy: ActorMetadata;
 
   // Relations
-  @WorkspaceRelation({
-    standardId: VOLTCRM_ASSET_STANDARD_FIELD_IDS.attachments,
-    type: RelationType.ONE_TO_MANY,
-    label: msg`Attachments`,
-    description: msg`Photos and files for this asset`,
-    icon: 'IconFileImport',
-    inverseSideTarget: () => AttachmentWorkspaceEntity,
-    onDelete: RelationOnDeleteAction.CASCADE,
-  })
-  @WorkspaceIsNullable()
-  @WorkspaceIsSystem()
-  attachments: Relation<AttachmentWorkspaceEntity[]>;
-
   @WorkspaceRelation({
     standardId: VOLTCRM_ASSET_STANDARD_FIELD_IDS.messageDrafts,
     type: RelationType.ONE_TO_MANY,
