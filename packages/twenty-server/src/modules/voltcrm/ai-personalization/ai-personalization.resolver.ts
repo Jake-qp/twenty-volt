@@ -5,11 +5,11 @@ import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/re
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { WorkspaceAuthGuard } from 'src/engine/guards/workspace-auth.guard';
-import { type GenerateDraftInput } from 'src/modules/voltcrm/ai-personalization/dtos/generate-draft.input';
+import { GenerateDraftInput } from 'src/modules/voltcrm/ai-personalization/dtos/generate-draft.input';
 import { GeneratedDraftOutput } from 'src/modules/voltcrm/ai-personalization/dtos/generated-draft.output';
-import { type SaveDraftInput } from 'src/modules/voltcrm/ai-personalization/dtos/save-draft.input';
+import { SaveDraftInput } from 'src/modules/voltcrm/ai-personalization/dtos/save-draft.input';
 import { SavedDraftOutput } from 'src/modules/voltcrm/ai-personalization/dtos/saved-draft.output';
-import { type AiDraftGeneratorService } from 'src/modules/voltcrm/ai-personalization/services/ai-draft-generator.service';
+import { AiDraftGeneratorService } from 'src/modules/voltcrm/ai-personalization/services/ai-draft-generator.service';
 
 @UseGuards(WorkspaceAuthGuard)
 @Resolver()
