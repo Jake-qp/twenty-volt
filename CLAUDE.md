@@ -45,6 +45,28 @@ This file provides guidance to Claude Code for the VoltCRM project (a fork of tw
 - Use subagents for research to preserve main context
 - Custom commands: type `/project:` to see all available
 
+## Model Optimization (Cost Savings)
+
+When the user requests these tasks conversationally, **use the Skill tool** to route through cheaper models:
+
+| User says | Skill to use | Model | Cost |
+|-----------|--------------|-------|------|
+| "commit that", "commit changes" | `commit` | Haiku | $ |
+| "run tests", "test the frontend" | `test` | Haiku | $ |
+| "look up X docs", "check the API" | `docs` | Haiku | $ |
+| "start dev", "stop servers" | `dev` | Haiku | $ |
+| "check upstream conflicts" | `check-upstream` | Haiku | $ |
+| "deploy to staging" | `deploy-staging` | Sonnet | $$ |
+| "run a migration" | `migrate` | Sonnet | $$ |
+| "review my changes" | `review` | Opus | $$$$ |
+
+**Stay in main conversation for:**
+- Feature implementation (needs back-and-forth, planning)
+- Issue debugging (needs investigation, discussion)
+- Complex multi-step tasks (needs context continuity)
+
+This saves money by using Haiku/Sonnet for mechanical tasks instead of Opus.
+
 ## Quick Commands
 
 ```bash
