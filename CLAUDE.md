@@ -38,12 +38,67 @@ This file provides guidance to Claude Code for the VoltCRM project (a fork of tw
 
 ---
 
+## Local Testing Credentials
+
+**Test Account:**
+- Email: `jake@quickpointdigital.com`
+- Password: `Tsnapper@987`
+- Workspace: `Coharbor Electric`
+
+**Database Reset (for fresh setup):**
+```bash
+# Reset with demo data (creates "Y Combinator" workspace)
+npx nx run twenty-server:database:reset
+
+# Reset WITHOUT seed data (clean slate - use this for custom accounts)
+npx nx run twenty-server:database:reset:no-seed
+```
+
+After running `reset:no-seed`, go to http://localhost:3001 to create the test account and workspace.
+
+---
+
 ## Context Hygiene
 
 - Use `/clear` between unrelated tasks to reset context
 - Run `/compact` when context meter hits ~70%
 - Use subagents for research to preserve main context
 - Custom commands: type `/project:` to see all available
+
+## Documentation Rules
+
+**Plan mode is great, but write plan files to the project - not `~/.claude/plans/`.**
+
+When using plan mode, ignore the suggested `~/.claude/plans/` path. Instead write to:
+
+| Task | Write Plan To |
+|------|---------------|
+| PRD analysis, gap analysis | `docs/prd/ANALYSIS.md` |
+| PR/task specifications | `docs/prd/tasks/PRX-name.md` |
+| Implementation planning | `docs/prd/tasks/` (update existing or create new) |
+| Architecture decisions | `docs/ARCHITECTURE.md` or relevant task file |
+
+**Rule:** Plan files belong in `docs/` so they're version controlled with the project.
+
+### PR Documentation Updates (MANDATORY)
+
+**After completing work on any PR, ALWAYS update the PR documentation before committing.**
+
+| When | Action |
+|------|--------|
+| PR work complete | Update `docs/prd/tasks/PRX-*.md` with implementation summary |
+| Bugs discovered | Document in "Known Issues" or "Troubleshooting" section |
+| Key learnings | Add to "Key Technical Details" for future agents |
+
+**What to document:**
+- Files created/modified/deleted
+- Key technical decisions and why
+- Variable paths, data structures, or patterns discovered
+- Testing results (what was tested, what passed)
+- Acceptance criteria checkboxes (mark complete)
+- Status update (IN_PROGRESS → COMPLETE)
+
+**Why:** Future agents (or you after `/compact`) lose context. PR docs are the knowledge transfer mechanism.
 
 ## Model Optimization (Cost Savings)
 

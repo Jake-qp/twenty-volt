@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git:*)
+allowed-tools: Bash(git:*), Read, Edit, Glob
 argument-hint: [message] (optional - will auto-generate if not provided)
 description: Create a conventional commit with staged changes
 model: haiku
@@ -25,6 +25,16 @@ If not done, remind the user to test locally first.
 git status
 git diff --staged
 ```
+
+### 1.5 CHECK PR DOCUMENTATION (if PR work)
+If staged changes include files in `packages/twenty-server/src/modules/voltcrm/` or relate to a PRX task:
+1. Check if corresponding `docs/prd/tasks/PRX-*.md` needs updating
+2. If implementation is complete, ensure:
+   - Status is updated (IN_PROGRESS → COMPLETE)
+   - Implementation summary exists (files created/modified)
+   - Key technical details documented
+   - Acceptance criteria checked off
+3. If PR doc needs updates, remind user: "PR documentation should be updated before committing. Should I update docs/prd/tasks/PRX-*.md?"
 
 ### 2. GENERATE OR USE MESSAGE
 If no message provided, analyze staged changes and generate one.
