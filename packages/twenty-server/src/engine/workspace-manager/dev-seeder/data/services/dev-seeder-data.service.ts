@@ -107,6 +107,7 @@ import {
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { TimelineActivitySeederService } from 'src/engine/workspace-manager/dev-seeder/data/services/timeline-activity-seeder.service';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/prefill-workflows';
+import { prefillVoltcrmWorkflows } from 'src/modules/voltcrm/playbook/standard-objects-prefill-data/prefill-voltcrm-workflows';
 
 type RecordSeedConfig = {
   tableName: string;
@@ -316,6 +317,9 @@ export class DevSeederDataService {
           flatObjectMetadataMaps,
           flatFieldMetadataMaps,
         );
+
+        // Seed VoltCRM workflows (Partner Outreach Playbook, Hot Lead Alert)
+        await prefillVoltcrmWorkflows(entityManager, schemaName);
       },
     );
   }
