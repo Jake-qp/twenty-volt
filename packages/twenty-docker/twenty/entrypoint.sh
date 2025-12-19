@@ -28,11 +28,15 @@ sync_workspace_metadata() {
     fi
 
     echo "Syncing workspace metadata (VoltCRM objects)..."
-    if yarn command:prod workspace:sync-metadata -f; then
-        echo "Successfully synced workspace metadata!"
-    else
-        echo "Warning: Failed to sync workspace metadata, but continuing startup..."
-    fi
+    # Run metadata sync command (no dry-run flag means changes are applied)
+    sync_output=$(yarn command:prod workspace:sync-metadata 2>&1) || {
+        echo "Warning: Metadata sync had issues, output:"
+        echo "$sync_output"
+        echo "Continuing startup..."
+        return
+    }
+    echo "Successfully synced workspace metadata!"
+    echo "$sync_output" | tail -20
 }
 
 register_background_jobs() {
