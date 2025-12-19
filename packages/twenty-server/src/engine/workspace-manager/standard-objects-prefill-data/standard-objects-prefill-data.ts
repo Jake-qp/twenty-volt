@@ -6,6 +6,11 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { prefillCompanies } from 'src/engine/workspace-manager/standard-objects-prefill-data/prefill-companies';
 import { prefillPeople } from 'src/engine/workspace-manager/standard-objects-prefill-data/prefill-people';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/prefill-workflows';
+import { prefillVoltcrmWorkflows } from 'src/modules/voltcrm/playbook/standard-objects-prefill-data/prefill-voltcrm-workflows';
+import { prefillVoltcrmTemplates } from 'src/modules/voltcrm/seeds/prefill-voltcrm-templates';
+import { prefillVoltcrmAssets } from 'src/modules/voltcrm/seeds/prefill-voltcrm-assets';
+import { prefillVoltcrmProofPacks } from 'src/modules/voltcrm/seeds/prefill-voltcrm-proof-packs';
+import { prefillVoltcrmSampleData } from 'src/modules/voltcrm/seeds/prefill-voltcrm-sample-data';
 
 export const standardObjectsPrefillData = async (
   dataSource: DataSource,
@@ -24,5 +29,12 @@ export const standardObjectsPrefillData = async (
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     );
+
+    // VoltCRM prefill data
+    await prefillVoltcrmWorkflows(entityManager, schemaName);
+    await prefillVoltcrmTemplates(entityManager, schemaName);
+    await prefillVoltcrmAssets(entityManager, schemaName);
+    await prefillVoltcrmProofPacks(entityManager, schemaName);
+    await prefillVoltcrmSampleData(entityManager, schemaName);
   });
 };

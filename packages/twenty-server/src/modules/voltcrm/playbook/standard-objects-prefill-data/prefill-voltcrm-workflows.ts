@@ -12,8 +12,11 @@ const HOT_LEAD_VERSION_ID = '6fc6f464-99cc-40d9-a404-4d970aed3859';
 // Step UUIDs for Partner Outreach Playbook
 const OUTREACH_FILTER_STEP_ID = uuidv4();
 const OUTREACH_TASK_1_STEP_ID = uuidv4();
+const OUTREACH_DELAY_1_STEP_ID = uuidv4();
 const OUTREACH_TASK_2_STEP_ID = uuidv4();
+const OUTREACH_DELAY_2_STEP_ID = uuidv4();
 const OUTREACH_TASK_3_STEP_ID = uuidv4();
+const OUTREACH_DELAY_3_STEP_ID = uuidv4();
 const OUTREACH_TASK_4_STEP_ID = uuidv4();
 
 // Step UUIDs for Hot Lead Alert
@@ -85,14 +88,43 @@ const buildFilterStep = (
   nextStepIds,
 });
 
-const buildCreateTaskStep = (
+const buildDelayStep = (
   stepId: string,
-  taskTitle: string,
-  dayOffset: number,
+  days: number,
   nextStepId: string | null,
 ) => ({
   id: stepId,
-  name: `Create Task: ${taskTitle.split(' - ')[0]}`,
+  name: `Wait ${days} day${days === 1 ? '' : 's'}`,
+  type: 'DELAY',
+  valid: true,
+  settings: {
+    input: {
+      delayType: 'DURATION',
+      duration: {
+        days,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+      },
+    },
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: { value: false },
+      continueOnFailure: { value: false },
+    },
+  },
+  __typename: 'WorkflowAction',
+  nextStepIds: nextStepId ? [nextStepId] : null,
+});
+
+const buildCreateTaskStep = (
+  stepId: string,
+  taskTitle: string,
+  taskBody: string,
+  nextStepId: string | null,
+) => ({
+  id: stepId,
+  name: `Create Task: ${taskTitle}`,
   type: 'CREATE_RECORD',
   valid: true,
   settings: {
@@ -101,9 +133,7 @@ const buildCreateTaskStep = (
       objectRecord: {
         title: `${taskTitle} - {{trigger.properties.after.name}}`,
         status: 'TODO',
-        // Note: dueAt calculation would need server-side logic
-        // For now, using trigger timestamp as base
-        body: `Day ${dayOffset} task for opportunity {{trigger.properties.after.name}}`,
+        body: taskBody,
       },
     },
     outputSchema: {},
@@ -116,6 +146,66 @@ const buildCreateTaskStep = (
   nextStepIds: nextStepId ? [nextStepId] : null,
 });
 
+// Rich task body content for each outreach step
+const TASK_BODY_DAY_0 = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTION: Send personalized intro email
+
+WHAT TO INCLUDE:
+• Introduce yourself and your company
+• Mention their industry ({{trigger.properties.after.name}})
+• Reference their location
+• Include 1-2 relevant proof points
+
+NEXT STEPS:
+→ Check relevant Proof Pack for assets
+→ Or use "Generate AI Draft" button
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+const TASK_BODY_DAY_3 = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTION: Make follow-up phone call
+
+WHAT TO DO:
+• Check if they received your email
+• Ask about their current situation
+• Listen for pain points and needs
+• Offer to send relevant case study
+
+TALKING POINTS:
+→ "I sent an email a few days ago..."
+→ "What's your biggest challenge right now?"
+→ "We helped [similar company] achieve..."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+const TASK_BODY_DAY_7 = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTION: Send follow-up email
+
+WHAT TO INCLUDE:
+• Reference your call attempt
+• Provide specific value (case study/tip)
+• Offer concrete meeting time
+• Keep it short and actionable
+
+EXAMPLE:
+→ "I tried reaching you on [day]..."
+→ "Thought you'd find this relevant..."
+→ "Would Tuesday at 2pm work?"
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+const TASK_BODY_DAY_14 = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTION: Final outreach (for now)
+
+WHAT TO DO:
+• Send a brief, no-pressure message
+• Provide one last piece of value
+• Leave the door open for future
+• Mark as "Nurture" if no response
+
+TONE:
+→ "I don't want to be a pest..."
+→ "Here's something useful regardless..."
+→ "Happy to reconnect when timing is better"
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
 export const prefillVoltcrmWorkflows = async (
   entityManager: EntityManager,
   schemaName: string,
@@ -123,6 +213,7 @@ export const prefillVoltcrmWorkflows = async (
   // ===========================================
   // WORKFLOW 1: Partner Outreach Playbook
   // ===========================================
+  // Flow: Filter → Task (Day 0) → Delay 3d → Task (Day 3) → Delay 4d → Task (Day 7) → Delay 7d → Task (Day 14)
   const outreachTrigger = buildTriggerForOpportunityUpdate(
     OUTREACH_FILTER_STEP_ID,
   );
@@ -136,25 +227,40 @@ export const prefillVoltcrmWorkflows = async (
       'OUTREACH_ACTIVE',
       [OUTREACH_TASK_1_STEP_ID],
     ),
+    // Day 0: Initial Email
     buildCreateTaskStep(
       OUTREACH_TASK_1_STEP_ID,
-      'Initial Email',
-      0,
-      OUTREACH_TASK_2_STEP_ID,
+      '[Day 0] Send Intro Email',
+      TASK_BODY_DAY_0,
+      OUTREACH_DELAY_1_STEP_ID,
     ),
+    // Wait 3 days
+    buildDelayStep(OUTREACH_DELAY_1_STEP_ID, 3, OUTREACH_TASK_2_STEP_ID),
+    // Day 3: Follow-up Call
     buildCreateTaskStep(
       OUTREACH_TASK_2_STEP_ID,
-      'Follow-up Call',
-      3,
-      OUTREACH_TASK_3_STEP_ID,
+      '[Day 3] Follow-up Call',
+      TASK_BODY_DAY_3,
+      OUTREACH_DELAY_2_STEP_ID,
     ),
+    // Wait 4 days (Day 3 + 4 = Day 7)
+    buildDelayStep(OUTREACH_DELAY_2_STEP_ID, 4, OUTREACH_TASK_3_STEP_ID),
+    // Day 7: Second Email
     buildCreateTaskStep(
       OUTREACH_TASK_3_STEP_ID,
-      'Second Email',
-      7,
+      '[Day 7] Send Follow-up Email',
+      TASK_BODY_DAY_7,
+      OUTREACH_DELAY_3_STEP_ID,
+    ),
+    // Wait 7 days (Day 7 + 7 = Day 14)
+    buildDelayStep(OUTREACH_DELAY_3_STEP_ID, 7, OUTREACH_TASK_4_STEP_ID),
+    // Day 14: Final Touch
+    buildCreateTaskStep(
       OUTREACH_TASK_4_STEP_ID,
+      '[Day 14] Final Outreach',
+      TASK_BODY_DAY_14,
+      null,
     ),
-    buildCreateTaskStep(OUTREACH_TASK_4_STEP_ID, 'Final Touch', 14, null),
   ];
 
   // Insert Partner Outreach Playbook workflow

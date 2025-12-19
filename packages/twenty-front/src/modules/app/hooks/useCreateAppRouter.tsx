@@ -27,6 +27,8 @@ import { CreateWorkspace } from '~/pages/onboarding/CreateWorkspace';
 import { InviteTeam } from '~/pages/onboarding/InviteTeam';
 import { PaymentSuccess } from '~/pages/onboarding/PaymentSuccess';
 import { SyncEmails } from '~/pages/onboarding/SyncEmails';
+import { VoltCRMDashboardPage } from '~/pages/voltcrm/VoltCRMDashboardPage';
+import { VAQueuePage } from '~/pages/voltcrm/VAQueuePage';
 
 export const useCreateAppRouter = (
   isFunctionSettingsEnabled?: boolean,
@@ -63,6 +65,9 @@ export const useCreateAppRouter = (
           <Route path={indexAppPath.getIndexAppPath()} element={<></>} />
           <Route path={AppPath.RecordIndexPage} element={<RecordIndexPage />} />
           <Route path={AppPath.RecordShowPage} element={<RecordShowPage />} />
+          {/* VoltCRM Routes */}
+          <Route path="/voltcrm" element={<VoltCRMDashboardPage />} />
+          <Route path="/voltcrm/va-queue" element={<VAQueuePage />} />
           <Route
             path={AppPath.SettingsCatchAll}
             element={

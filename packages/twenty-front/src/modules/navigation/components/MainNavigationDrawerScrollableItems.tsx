@@ -2,6 +2,7 @@ import { CurrentWorkspaceMemberFavoritesFolders } from '@/favorites/components/C
 import { WorkspaceFavorites } from '@/favorites/components/WorkspaceFavorites';
 import { NavigationDrawerOpenedSection } from '@/object-metadata/components/NavigationDrawerOpenedSection';
 import { RemoteNavigationDrawerSection } from '@/object-metadata/components/RemoteNavigationDrawerSection';
+import { VoltCRMNavigationSection } from '@/voltcrm/navigation/VoltCRMNavigationSection';
 import styled from '@emotion/styled';
 
 const StyledScrollableItemsContainer = styled.div`
@@ -13,6 +14,7 @@ const StyledScrollableItemsContainer = styled.div`
 export const MainNavigationDrawerScrollableItems = () => {
   return (
     <StyledScrollableItemsContainer>
+      <VoltCRMNavigationSection />
       <NavigationDrawerOpenedSection />
       <CurrentWorkspaceMemberFavoritesFolders />
       <WorkspaceFavorites />
