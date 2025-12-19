@@ -21,6 +21,20 @@ setup_and_migrate_db() {
     echo "Successfully migrated DB!"
 }
 
+sync_workspace_metadata() {
+    if [ "${DISABLE_METADATA_SYNC}" = "true" ]; then
+        echo "Workspace metadata sync is disabled, skipping..."
+        return
+    fi
+
+    echo "Syncing workspace metadata (VoltCRM objects)..."
+    if yarn command:prod workspace:sync-metadata -f; then
+        echo "Successfully synced workspace metadata!"
+    else
+        echo "Warning: Failed to sync workspace metadata, but continuing startup..."
+    fi
+}
+
 register_background_jobs() {
     if [ "${DISABLE_CRON_JOBS_REGISTRATION}" = "true" ]; then
         echo "Cron job registration is disabled, skipping..."
@@ -36,6 +50,7 @@ register_background_jobs() {
 }
 
 setup_and_migrate_db
+sync_workspace_metadata
 register_background_jobs
 
 # Continue with the original Docker command
