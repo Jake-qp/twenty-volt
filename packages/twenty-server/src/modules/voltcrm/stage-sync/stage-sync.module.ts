@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
@@ -8,10 +7,7 @@ import { StageSyncService } from 'src/modules/voltcrm/stage-sync/stage-sync.serv
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature(
-      [ObjectMetadataEntity, FieldMetadataEntity],
-      'metadata',
-    ),
+    TypeOrmModule.forFeature([ObjectMetadataEntity, FieldMetadataEntity]),
   ],
   providers: [StageSyncService],
   exports: [StageSyncService],

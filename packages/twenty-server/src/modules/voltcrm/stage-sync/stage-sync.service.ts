@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-
 import { InjectRepository } from '@nestjs/typeorm';
+
 import { STANDARD_OBJECT_IDS } from 'twenty-shared/metadata';
 import { Repository } from 'typeorm';
 
@@ -39,14 +39,20 @@ export class StageSyncService implements OnModuleInit {
   private readonly logger = new Logger(StageSyncService.name);
 
   constructor(
-    @InjectRepository(ObjectMetadataEntity, 'metadata')
+    @InjectRepository(ObjectMetadataEntity)
     private readonly objectMetadataRepository: Repository<ObjectMetadataEntity>,
-    @InjectRepository(FieldMetadataEntity, 'metadata')
+
+    @InjectRepository(FieldMetadataEntity)
     private readonly fieldMetadataRepository: Repository<FieldMetadataEntity>,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    await this.syncOpportunityStageOptions();
+    // Delay to allow app to fully initialize
+    setTimeout(() => {
+      this.syncOpportunityStageOptions().catch((error) => {
+        this.logger.error('Failed to sync opportunity stage options', error);
+      });
+    }, 5000);
   }
 
   async syncOpportunityStageOptions(): Promise<void> {
@@ -60,7 +66,7 @@ export class StageSyncService implements OnModuleInit {
         },
       });
 
-      if (opportunityObjects.length === 0) {
+      if (!opportunityObjects || opportunityObjects.length === 0) {
         this.logger.log('No opportunity objects found');
 
         return;
