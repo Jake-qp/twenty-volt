@@ -24,7 +24,7 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["@playwright/mcp@latest", "--no-sandbox", "--headless"],
+      "args": ["@playwright/mcp@latest", "--no-sandbox", "--headless", "--isolated"],
       "env": {}
     },
     "context7": {
