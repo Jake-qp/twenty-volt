@@ -3,9 +3,9 @@ import { useCallback, useState } from 'react';
 import { useRecoilState, useRecoilValue, useSetRecoilState } from 'recoil';
 
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
-import { Button } from '@/ui/input/button/components/Button';
 import { Select } from '@/ui/input/components/Select';
-import { Modal } from '@/ui/modal/components/Modal';
+import { Modal } from '@/ui/layout/modal/components/Modal';
+import { Button } from 'twenty-ui/input';
 import { DraftPreview } from '@/voltcrm/ai-personalization/components/DraftPreview';
 import { useGenerateDraft } from '@/voltcrm/ai-personalization/hooks/useGenerateDraft';
 import { useSaveDraft } from '@/voltcrm/ai-personalization/hooks/useSaveDraft';

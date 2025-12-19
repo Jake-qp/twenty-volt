@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useCallback } from 'react';
 
-import { Button } from '@/ui/input/button/components/Button';
+import { Button } from 'twenty-ui/input';
 import { type GeneratedDraft } from '@/voltcrm/ai-personalization/hooks/useGenerateDraft';
 import { IconCheck, IconCopy, IconRefresh } from 'twenty-ui/display';
 
