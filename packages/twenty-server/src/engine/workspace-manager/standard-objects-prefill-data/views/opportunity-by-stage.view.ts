@@ -139,10 +139,10 @@ export const opportunitiesByStageView = ({
               field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
           )?.id ?? '',
         isVisible: true,
-        fieldValue: 'NEW',
+        fieldValue: 'IMPORTED',
         position: 0,
         universalIdentifier:
-          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.new
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.imported
             .universalIdentifier,
       },
       {
@@ -152,10 +152,36 @@ export const opportunitiesByStageView = ({
               field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
           )?.id ?? '',
         isVisible: true,
-        fieldValue: 'SCREENING',
+        fieldValue: 'OUTREACH_ACTIVE',
         position: 1,
         universalIdentifier:
-          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.screening
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.outreachActive
+            .universalIdentifier,
+      },
+      {
+        fieldMetadataId:
+          opportunityObjectMetadata.fields.find(
+            (field) =>
+              field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
+          )?.id ?? '',
+        isVisible: true,
+        fieldValue: 'ENGAGED',
+        position: 2,
+        universalIdentifier:
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.engaged
+            .universalIdentifier,
+      },
+      {
+        fieldMetadataId:
+          opportunityObjectMetadata.fields.find(
+            (field) =>
+              field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
+          )?.id ?? '',
+        isVisible: true,
+        fieldValue: 'WARM',
+        position: 3,
+        universalIdentifier:
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.warm
             .universalIdentifier,
       },
       {
@@ -166,7 +192,7 @@ export const opportunitiesByStageView = ({
           )?.id ?? '',
         isVisible: true,
         fieldValue: 'MEETING',
-        position: 2,
+        position: 4,
         universalIdentifier:
           STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.meeting
             .universalIdentifier,
@@ -178,10 +204,10 @@ export const opportunitiesByStageView = ({
               field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
           )?.id ?? '',
         isVisible: true,
-        fieldValue: 'PROPOSAL',
-        position: 3,
+        fieldValue: 'ACTIVE_PARTNER',
+        position: 5,
         universalIdentifier:
-          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.proposal
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.activePartner
             .universalIdentifier,
       },
       {
@@ -191,10 +217,23 @@ export const opportunitiesByStageView = ({
               field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
           )?.id ?? '',
         isVisible: true,
-        fieldValue: 'CUSTOMER',
-        position: 4,
+        fieldValue: 'DORMANT',
+        position: 6,
         universalIdentifier:
-          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.customer
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.dormant
+            .universalIdentifier,
+      },
+      {
+        fieldMetadataId:
+          opportunityObjectMetadata.fields.find(
+            (field) =>
+              field.standardId === OPPORTUNITY_STANDARD_FIELD_IDS.stage,
+          )?.id ?? '',
+        isVisible: true,
+        fieldValue: 'DO_NOT_CONTACT',
+        position: 7,
+        universalIdentifier:
+          STANDARD_OBJECTS.opportunity.views.byStage.viewGroups!.doNotContact
             .universalIdentifier,
       },
     ],

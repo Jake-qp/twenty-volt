@@ -8,28 +8,52 @@ export const computeStandardOpportunityViewGroups = (
   args: Omit<CreateStandardViewGroupArgs<'opportunity'>, 'context'>,
 ): Record<string, FlatViewGroup> => {
   return {
-    byStageNew: createStandardViewGroupFlatMetadata({
+    byStageImported: createStandardViewGroupFlatMetadata({
       ...args,
       objectName: 'opportunity',
       context: {
         viewName: 'byStage',
-        viewGroupName: 'new',
+        viewGroupName: 'imported',
         fieldName: 'stage',
         isVisible: true,
-        fieldValue: 'NEW',
+        fieldValue: 'IMPORTED',
         position: 0,
       },
     }),
-    byStageScreening: createStandardViewGroupFlatMetadata({
+    byStageOutreachActive: createStandardViewGroupFlatMetadata({
       ...args,
       objectName: 'opportunity',
       context: {
         viewName: 'byStage',
-        viewGroupName: 'screening',
+        viewGroupName: 'outreachActive',
         fieldName: 'stage',
         isVisible: true,
-        fieldValue: 'SCREENING',
+        fieldValue: 'OUTREACH_ACTIVE',
         position: 1,
+      },
+    }),
+    byStageEngaged: createStandardViewGroupFlatMetadata({
+      ...args,
+      objectName: 'opportunity',
+      context: {
+        viewName: 'byStage',
+        viewGroupName: 'engaged',
+        fieldName: 'stage',
+        isVisible: true,
+        fieldValue: 'ENGAGED',
+        position: 2,
+      },
+    }),
+    byStageWarm: createStandardViewGroupFlatMetadata({
+      ...args,
+      objectName: 'opportunity',
+      context: {
+        viewName: 'byStage',
+        viewGroupName: 'warm',
+        fieldName: 'stage',
+        isVisible: true,
+        fieldValue: 'WARM',
+        position: 3,
       },
     }),
     byStageMeeting: createStandardViewGroupFlatMetadata({
@@ -41,31 +65,43 @@ export const computeStandardOpportunityViewGroups = (
         fieldName: 'stage',
         isVisible: true,
         fieldValue: 'MEETING',
-        position: 2,
-      },
-    }),
-    byStageProposal: createStandardViewGroupFlatMetadata({
-      ...args,
-      objectName: 'opportunity',
-      context: {
-        viewName: 'byStage',
-        viewGroupName: 'proposal',
-        fieldName: 'stage',
-        isVisible: true,
-        fieldValue: 'PROPOSAL',
-        position: 3,
-      },
-    }),
-    byStageCustomer: createStandardViewGroupFlatMetadata({
-      ...args,
-      objectName: 'opportunity',
-      context: {
-        viewName: 'byStage',
-        viewGroupName: 'customer',
-        fieldName: 'stage',
-        isVisible: true,
-        fieldValue: 'CUSTOMER',
         position: 4,
+      },
+    }),
+    byStageActivePartner: createStandardViewGroupFlatMetadata({
+      ...args,
+      objectName: 'opportunity',
+      context: {
+        viewName: 'byStage',
+        viewGroupName: 'activePartner',
+        fieldName: 'stage',
+        isVisible: true,
+        fieldValue: 'ACTIVE_PARTNER',
+        position: 5,
+      },
+    }),
+    byStageDormant: createStandardViewGroupFlatMetadata({
+      ...args,
+      objectName: 'opportunity',
+      context: {
+        viewName: 'byStage',
+        viewGroupName: 'dormant',
+        fieldName: 'stage',
+        isVisible: true,
+        fieldValue: 'DORMANT',
+        position: 6,
+      },
+    }),
+    byStageDoNotContact: createStandardViewGroupFlatMetadata({
+      ...args,
+      objectName: 'opportunity',
+      context: {
+        viewName: 'byStage',
+        viewGroupName: 'doNotContact',
+        fieldName: 'stage',
+        isVisible: true,
+        fieldValue: 'DO_NOT_CONTACT',
+        position: 7,
       },
     }),
   };

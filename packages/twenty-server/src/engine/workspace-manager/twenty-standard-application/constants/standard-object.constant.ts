@@ -1224,20 +1224,29 @@ export const STANDARD_OBJECTS = {
           },
         },
         viewGroups: {
-          new: {
+          imported: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf1',
           },
-          screening: {
+          outreachActive: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf2',
           },
-          meeting: {
+          engaged: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf3',
           },
-          proposal: {
+          warm: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf4',
           },
-          customer: {
+          meeting: {
             universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf5',
+          },
+          activePartner: {
+            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf6',
+          },
+          dormant: {
+            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf7',
+          },
+          doNotContact: {
+            universalIdentifier: '20202020-af14-4a04-8a04-0aa0b2ca2bf8',
           },
         },
       },
