@@ -36,18 +36,24 @@ export default defineConfig({
   },
   reporter: process.env.CI ? 'github' : 'list',
   projects: [
+    // API-based auth setup - runs once before all tests
     {
-      name: 'setup',
-      testMatch: /.*\.setup\.ts/,
+      name: 'auth-setup',
+      testMatch: /auth\.setup\.ts/,
+    },
+    // Legacy UI-based setup (kept for reference, not used by default)
+    {
+      name: 'ui-setup',
+      testMatch: /login\.setup\.ts/,
     },
     {
       name: 'chrome',
       use: {
         ...devices['Desktop Chrome'],
         permissions: ['clipboard-read', 'clipboard-write'],
-        storageState: path.resolve(__dirname, '.auth', 'user.json'), // takes saved cookies from directory
+        storageState: path.resolve(__dirname, '.auth', 'user.json'), // auth state from setup
       },
-      dependencies: ['setup'],
+      dependencies: ['auth-setup'], // Use API-based auth by default
     },
 
     //{

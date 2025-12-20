@@ -48,3 +48,6 @@ dump.rdb
 
 mcp.json
 /.junie/
+
+# Playwright MCP auth state (contains tokens)
+.playwright-mcp/auth-state.json

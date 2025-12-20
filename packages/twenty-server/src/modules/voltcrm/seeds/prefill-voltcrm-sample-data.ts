@@ -34,6 +34,7 @@ export const prefillVoltcrmSampleData = async (
       'createdBySource',
       'createdByWorkspaceMemberId',
       'createdByName',
+      'createdByContext',
     ])
     .orIgnore()
     .values([
@@ -52,6 +53,7 @@ export const prefillVoltcrmSampleData = async (
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'VoltCRM Sample',
+        createdByContext: {},
       },
       {
         id: METRO_HVAC_ID,
@@ -68,6 +70,7 @@ export const prefillVoltcrmSampleData = async (
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'VoltCRM Sample',
+        createdByContext: {},
       },
       {
         id: QUALITY_BUILDERS_ID,
@@ -84,6 +87,7 @@ export const prefillVoltcrmSampleData = async (
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'VoltCRM Sample',
+        createdByContext: {},
       },
       {
         id: FAST_DRAIN_ID,
@@ -100,6 +104,7 @@ export const prefillVoltcrmSampleData = async (
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'VoltCRM Sample',
+        createdByContext: {},
       },
       {
         id: COOL_AIR_ID,
@@ -116,6 +121,7 @@ export const prefillVoltcrmSampleData = async (
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'VoltCRM Sample',
+        createdByContext: {},
       },
     ])
     .execute();

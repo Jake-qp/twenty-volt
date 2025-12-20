@@ -38,23 +38,89 @@ This file provides guidance to Claude Code for the VoltCRM project (a fork of tw
 
 ---
 
-## Local Testing Credentials
+## Testing Credentials
 
-**Test Account:**
-- Email: `jake@quickpointdigital.com`
-- Password: `Tsnapper@987`
-- Workspace: `Coharbor Electric`
+| Environment | Email | Password | Use For |
+|-------------|-------|----------|---------|
+| **Local** | `tim@apple.dev` | `tim@apple.dev` | Playwright tests, Playwright MCP, local dev |
+| **Staging** | `jake@quickpointdigital.com` | `Tsnapper@987` | Staging deployment verification only |
 
-**Database Reset (for fresh setup):**
+---
+
+## Playwright Testing (IMPORTANT FOR AGENTS)
+
+We use **API-based authentication** - NOT UI login. This is fast, reliable, and deterministic.
+
+### Running Playwright E2E Tests
+
 ```bash
-# Reset with demo data (creates "Y Combinator" workspace)
-npx nx run twenty-server:database:reset
-
-# Reset WITHOUT seed data (clean slate - use this for custom accounts)
-npx nx run twenty-server:database:reset:no-seed
+cd packages/twenty-e2e-testing
+npx playwright test                    # Runs auth setup + all tests
+npx playwright test --project=chrome   # Just tests (uses saved auth)
 ```
 
-After running `reset:no-seed`, go to http://localhost:3001 to create the test account and workspace.
+The `auth-setup` project runs first, authenticates via GraphQL API, and saves cookies to `.auth/user.json`. All subsequent tests reuse this auth state.
+
+### Using Playwright MCP for Browser Testing
+
+**Step 1: Generate fresh auth (if needed)**
+```bash
+cd packages/twenty-e2e-testing
+npx playwright test auth.setup.ts --project=auth-setup
+```
+
+**Step 2: Inject auth into Playwright MCP browser**
+
+After navigating to any page, inject the tokenPair cookie:
+```javascript
+// Get the cookie value from .auth/user.json and inject it
+() => {
+  document.cookie = 'tokenPair=<URL-encoded-token-from-auth-file>; path=/';
+  return true;
+}
+```
+
+Then navigate again to apply auth:
+```
+browser_navigate: http://localhost:3001/voltcrm
+```
+
+**Shortcut: Extract token value**
+```bash
+cat packages/twenty-e2e-testing/.auth/user.json | python3 -c "import json,sys; data=json.load(sys.stdin); cookie = next((c for c in data['cookies'] if c['name']=='tokenPair'), None); print(cookie['value'] if cookie else '')"
+```
+
+### If Auth Stops Working
+
+```bash
+# 1. Reseed database (restores tim@apple.dev user + VoltCRM sample data)
+npx nx run twenty-server:database:reset
+
+# 2. Regenerate auth tokens
+cd packages/twenty-e2e-testing && npx playwright test auth.setup.ts --project=auth-setup
+
+# 3. If VoltCRM objects show 404, sync metadata
+npx nx run twenty-server:command workspace:sync-metadata -f
+```
+
+### Key Files
+
+| File | Purpose |
+|------|---------|
+| `packages/twenty-e2e-testing/tests/auth.setup.ts` | API-based auth (GraphQL signIn) |
+| `packages/twenty-e2e-testing/.auth/user.json` | Saved auth state (cookies) |
+| `packages/twenty-e2e-testing/.env` | Test credentials |
+| `.playwright-mcp/README.md` | Playwright MCP auth notes |
+
+### ⚠️ DATABASE RULES (IMPORTANT)
+
+**Ask before running `database:reset`.** It wipes all local data but restores VoltCRM sample data.
+
+| Scenario | Command to Use |
+|----------|----------------|
+| Fresh VoltCRM testing | `npx nx run twenty-server:database:reset` ✅ |
+| Schema/migration changes | `npx nx run twenty-server:database:migrate` ✅ |
+| Metadata sync only | `npx nx run twenty-server:command workspace:sync-metadata -f` ✅ |
 
 ---
 

@@ -108,6 +108,10 @@ import {
 import { TimelineActivitySeederService } from 'src/engine/workspace-manager/dev-seeder/data/services/timeline-activity-seeder.service';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/prefill-workflows';
 import { prefillVoltcrmWorkflows } from 'src/modules/voltcrm/playbook/standard-objects-prefill-data/prefill-voltcrm-workflows';
+import { prefillVoltcrmTemplates } from 'src/modules/voltcrm/seeds/prefill-voltcrm-templates';
+import { prefillVoltcrmAssets } from 'src/modules/voltcrm/seeds/prefill-voltcrm-assets';
+import { prefillVoltcrmProofPacks } from 'src/modules/voltcrm/seeds/prefill-voltcrm-proof-packs';
+import { prefillVoltcrmSampleData } from 'src/modules/voltcrm/seeds/prefill-voltcrm-sample-data';
 
 type RecordSeedConfig = {
   tableName: string;
@@ -320,6 +324,12 @@ export class DevSeederDataService {
 
         // Seed VoltCRM workflows (Partner Outreach Playbook, Hot Lead Alert)
         await prefillVoltcrmWorkflows(entityManager, schemaName);
+
+        // Seed VoltCRM sample data for first-run experience
+        await prefillVoltcrmTemplates(entityManager, schemaName);
+        await prefillVoltcrmAssets(entityManager, schemaName);
+        await prefillVoltcrmProofPacks(entityManager, schemaName);
+        await prefillVoltcrmSampleData(entityManager, schemaName);
       },
     );
   }

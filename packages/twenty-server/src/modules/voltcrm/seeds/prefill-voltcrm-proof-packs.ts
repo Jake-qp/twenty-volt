@@ -1,5 +1,4 @@
 import { type EntityManager } from 'typeorm';
-import { FieldActorSource } from 'twenty-shared/types';
 
 // Pre-generated UUIDs for consistency
 export const PLUMBER_PROOF_PACK_ID = '33333333-aaaa-4000-8000-000000000001';
@@ -10,6 +9,7 @@ export const prefillVoltcrmProofPacks = async (
   entityManager: EntityManager,
   schemaName: string,
 ) => {
+  // RICH_TEXT_V2 fields are stored as introParagraphBlocknote and introParagraphMarkdown
   await entityManager
     .createQueryBuilder()
     .insert()
@@ -17,12 +17,9 @@ export const prefillVoltcrmProofPacks = async (
       'id',
       'name',
       'nicheTags',
-      'introParagraph',
+      'introParagraphBlocknote',
+      'introParagraphMarkdown',
       'position',
-      'createdBySource',
-      'createdByWorkspaceMemberId',
-      'createdByName',
-      'createdByContext',
     ])
     .orIgnore()
     .values([
@@ -30,7 +27,7 @@ export const prefillVoltcrmProofPacks = async (
         id: PLUMBER_PROOF_PACK_ID,
         name: 'Plumber Success Stories',
         nicheTags: ['PLUMBER'],
-        introParagraph: JSON.stringify({
+        introParagraphBlocknote: JSON.stringify({
           type: 'doc',
           content: [
             {
@@ -107,17 +104,15 @@ export const prefillVoltcrmProofPacks = async (
             },
           ],
         }),
+        introParagraphMarkdown:
+          'Here are some examples of the quality work we deliver for plumbing companies:\n\n- **Fast Response** - Emergency service within 45 minutes\n- **Quality Work** - Licensed, insured, and guaranteed\n- **Proven Results** - 5-star reviews from satisfied customers',
         position: 1,
-        createdBySource: FieldActorSource.SYSTEM,
-        createdByWorkspaceMemberId: null,
-        createdByName: 'VoltCRM',
-        createdByContext: {},
       },
       {
         id: HVAC_PROOF_PACK_ID,
         name: 'HVAC Success Stories',
         nicheTags: ['HVAC'],
-        introParagraph: JSON.stringify({
+        introParagraphBlocknote: JSON.stringify({
           type: 'doc',
           content: [
             {
@@ -194,17 +189,15 @@ export const prefillVoltcrmProofPacks = async (
             },
           ],
         }),
+        introParagraphMarkdown:
+          "Our HVAC partners consistently deliver exceptional results. Here's what sets them apart:\n\n- **Same-Day Service** - No waiting in the summer heat\n- **Energy Efficiency** - Modern systems that save 30%+ on bills\n- **Full Warranties** - 10-year parts and labor coverage",
         position: 2,
-        createdBySource: FieldActorSource.SYSTEM,
-        createdByWorkspaceMemberId: null,
-        createdByName: 'VoltCRM',
-        createdByContext: {},
       },
       {
         id: GC_PROOF_PACK_ID,
         name: 'General Contractor Success Stories',
         nicheTags: ['GC'],
-        introParagraph: JSON.stringify({
+        introParagraphBlocknote: JSON.stringify({
           type: 'doc',
           content: [
             {
@@ -281,11 +274,9 @@ export const prefillVoltcrmProofPacks = async (
             },
           ],
         }),
+        introParagraphMarkdown:
+          'We partner with contractors who deliver on their promises. See the results:\n\n- **On-Time Delivery** - Projects completed when promised\n- **Budget Discipline** - No surprise costs or overruns\n- **Quality Craftsmanship** - Work that stands the test of time',
         position: 3,
-        createdBySource: FieldActorSource.SYSTEM,
-        createdByWorkspaceMemberId: null,
-        createdByName: 'VoltCRM',
-        createdByContext: {},
       },
     ])
     .execute();
